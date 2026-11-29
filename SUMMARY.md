@@ -1,39 +1,40 @@
-# SUMMARY — round `2026-11-30_0009`
+# SUMMARY — round 2026-11-30_0019
 
 ## What I did
-- Restored the previous round's tip `b05c98f` (`2026-11-29_0039`) onto this branch. The runner cut the branch from the stale base `3503537` again. I used `git checkout b05c98f -- .` and committed the result as its own restore commit.
-- Read `## Next task` from the restored `AUTOPILOT.md`, because the prompt delivered it empty. It says: check README `## Open decisions` first, and if none is answered, run a no-op round. I followed it.
-- Checked all five answer channels. None has an owner answer, so this round makes no code or CSS change.
-- Added this round's record to the top of the `## Next task` block in `AUTOPILOT.md`. It names the tip for the next round to restore and gives the forecast for that round.
+- Restored the previous round's tip `7f89db8` (`2026-11-30_0009`). This branch was cut from the stale base `3503537` again. I committed the restore as its own commit, and its tree sha `1f564319…` is identical to `7f89db8^{tree}`, so every path matches.
+- Checked all five owner-answer channels and found no answer on any of them.
+- Ran Verify (3 stages) and the five `docs/btn-parity-proof.mjs` harness keys. All results match what's expected.
+- Added this round's entry to `## Next task` in `AUTOPILOT.md` and pointed the "tip to restore" line at `2026-11-30_0019`.
 
 ## Why
-- All remaining integration work is blocked on 8 owner decisions in README. Each one moves pixels or adds a file, so the agent must not pick an answer. The repo's Next task forbids inventing substitute work, and hard rule 5 says a no-op round counts as a successful round.
-- The A/B record exists because ranking tips by sha (`| sort -r`) instead of `--sort=-committerdate` would restore the wrong tip. This round shows it again: on 11-29 the sha sort puts `daa7e6a` first, while the real tip `b05c98f` is row 3/4. That result is **tails**, and the record is now **155/237 (155/233)**.
+- The prompt's `## Next task` arrived empty. The restored `AUTOPILOT.md` says: with no owner answer, do a no-op round (restore, check the 5 channels, Verify, harness, SUMMARY, stop). Per hard rule 5 I did not invent a substitute task.
+- This round was MASKED, as `_0009` forecast: `2026-11-30` held only one tip (`7f89db8`), and my own ref still pointed at `3503537` when I read it. The right and wrong ranking formulas give the same result by construction, so there was no A/B run and the wrong-formula record stays at **tails 155/237**.
 
 ## Verification
-- `git rev-parse HEAD^{tree}` after the restore commit printed `026844ff138a6ebbb17a7b4a7a77c14cc8ed56d9`, which equals `b05c98f^{tree}`. The restored tree matches the previous tip on every path.
-- The five channels:
-  - README: `grep -c "| Option | Cost |"` = 8 and `grep -c "If you answer:"` = 8.
-  - No `jspdf*` file at the repo root.
-  - `git status --short --untracked-files=all` is empty.
-  - `main` (local, `origin/`, `mac/`) is still `ef3220e`.
-  - The newest non-`auto/*` ref is `design-system` at 2026-08-13.
-- Verify (`node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`) passed:
+- `git rev-parse HEAD^{tree} 7f89db8^{tree}` printed `1f564319365ad4e7c7e0cad268419c29d20eceb0` twice.
+- Owner-answer channels:
+  - `README.md`: `grep -c "| Option | Cost |"` = 8 and `grep -c "If you answer:"` = 8, so all 8 decisions are still open.
+  - jsPDF: no `jspdf` file is tracked.
+  - `git status --untracked-files=all`: clean.
+  - `main`: still `ef3220e` (2026-06-27).
+  - Newest non-`auto/*` ref: still 2026-08-13 (`design-system` / `origin/design-system` = `3503537`).
+- `node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test` (run bare, exit 0):
   - `54 passed, 0 failed`
-  - tokens 22/22, fonts 4/4, and all four checks across 15 CSS sources passed
-  - `Tests 31 passed (31)`
-- Harness `docs/btn-parity-proof.mjs`:
-  - `buttons 2488f2d:index.html index.html`: 85 pairs / 17 elements, PASS.
-  - `segmented 021b966:index.html index.html`: 45 / 9, PASS.
-  - `toast de07ea8:index.html 10e8f39:index.html`: 5 / 1, PASS.
-  - `ds-disabled-hover b05c98f:design-system/src/styles.css design-system/src/styles.css`: 15 / 3, PASS, plus 1 undecidable rule.
-  - `toast-hit 3d3d5cc:index.html index.html`: `FAIL — 5 declaration(s) differ` across 10 pairs. All five `✗` rows are `#toastUndo` and none are `#toast`. This is the expected result.
+  - check-tokens: tokens 22/22, fonts 4/4, and 4 checks over 15 CSS sources, all passing
+  - vitest: `Tests 31 passed (31)`
+- Harness:
+  - `buttons` (`2488f2d:index.html` → live): 85 pairs / 17 elements, PASS
+  - `segmented` (`021b966:index.html` → live): 45 / 9, PASS
+  - `toast` (`de07ea8:index.html` → `10e8f39:index.html`): 5 / 1, PASS
+  - `ds-disabled-hover` (`7f89db8:design-system/src/styles.css` → live): 15 / 3, PASS, plus `1 undecidable rule(s)`
+  - `toast-hit` (`3d3d5cc:index.html` → live): 10 pairs, `FAIL — 5 declaration(s) differ`. This failure is the intended result. All five `✗` rows are `#toastUndo` (`(base)`, `:hover`, `:disabled`, `:disabled:hover`, `:focus`) and none are `#toast`.
 
 ## What I did NOT do
-- I did not answer or apply any of the 8 open decisions (jsPDF, chip padding, spacing/type scale, browser verification, segmented padding, input sizes, disabled-hover, `docs/design-parity.md`). They are the owner's call.
-- I did not retry the Playwright or Chrome-DevTools MCPs, which are permission-blocked (decision 4).
-- I did not tick any acceptance box, because no criterion changed this round.
+- Did not answer any of the 8 open decisions in `README.md`. Each one moves pixels or adds a file, so they are the owner's call.
+- No CSS, JS, test or design-system changes. The rest of the work is blocked on decisions 1–7.
+- Did not retry the browser MCPs (decision 4: blocked by permissions).
 
 ## Risk
-- This round has almost no risk: it changes only `AUTOPILOT.md` and `SUMMARY.md`, and the restore is tree-identical to `b05c98f`.
-- The project has been stalled for over three months and will not move without a person. A reviewer who can answer any item in README `## Open decisions` would unblock real work. Until then, each round only adds to `AUTOPILOT.md`.
+- Low. The only changes are the restore commit (its tree matches `7f89db8` exactly) plus documentation edits to `AUTOPILOT.md` and this file.
+- The next round is a **live** A/B measurement if it stays on 11-30. The comparand is `7f89db8`, and it comes out tails only if this round's closing sha < `7f89db8`. Resolve that from `for-each-ref` and compare with `node -e`, not by eye.
+- The stall has no end in sight: every round restores and confirms that nothing has changed. A person has to answer `README.md → ## Open decisions` before any acceptance criterion can move.
