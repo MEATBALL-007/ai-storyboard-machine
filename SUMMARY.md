@@ -1,61 +1,48 @@
-# SUMMARY — round 2026-12-03_0009
+# SUMMARY — round 2026-12-03_0019
 
 ## What I did
-- Restored the previous round's tip `3f8080e` (`2026-12-02_0039`) onto this branch's stale base
-  (`3503537`) as its own commit (`e219f1e`). `HEAD^{tree}` and `3f8080e^{tree}` are both
-  `5ec4714b…`, so the trees match on every path.
+- Restored the previous round's tip `1283d1b` (`2026-12-03_0009`) onto this branch's stale base
+  (`3503537`) as its own commit (`d036e71`). `HEAD^{tree}` and `1283d1b^{tree}` are both
+  `7c2e4eb9…`, so the trees match on every path.
 - Checked all five owner-answer channels. Nobody has answered (details under Verification).
 - Ran the full three-stage Verify command and all five `docs/btn-parity-proof.mjs` keys.
-- Ran the A/B tip-ranking check (result: TAILS) and added this round's block to `## Next task`
-  in `AUTOPILOT.md` (commit `b54ce4b`).
+- Added this round's block to `## Next task` in `AUTOPILOT.md` and pointed it at this round's
+  tip (commit `c1cdafd`).
 
 ## Why
 - The prompt's "Next task" was **empty**, so I followed the one in the restored `AUTOPILOT.md`.
   It says that if no decision in README's `## Open decisions` has been answered, the round is a
   no-op: restore, check the channels, run Verify and the harness, write the summary, stop.
-- No decision has been answered. All eight move pixels or add files, so they are the owner's to make.
-- A/B result: this is the first round on 2026-12-03, and this branch's own ref still pointed at
-  `3503537` when I read it, so the newest date with tips was `2026-12-02`, with four:
-  `3f8080e` (`_0039`), `034613d` (`_0025`), `be634e8` (`_0015`) and `904b8f0` (`_0005`). The
-  sha-sorted (wrong) formula picks `be634e8` first (`node -e` sort →
-  `["be634e8","904b8f0","3f8080e","034613d"]`). The real tip sits at row 3/4, so that formula
-  would have thrown away `_0025` and `_0039`. That makes it **TAILS**, matching `_0039`'s
-  prediction. The record is now **tails 161/246 (161/242)**.
-- Next round should be MASKED: if it runs on 12-03 and this round was pushed, 12-03 will hold only
-  one tip.
+- I skipped the A/B tip-ranking check because this round is **masked**, as `_0009` predicted.
+  `2026-12-03` held only one tip (`1283d1b`), so the correct and incorrect ranking methods give the
+  same answer. The tally stays at tails 161/246.
 
 ## Verification
-- Tip selection: `git for-each-ref --sort=-committerdate`. Row 1 was `3f8080e` `_0039` (local and
-  `origin/` agree), then `034613d` `_0025`, `be634e8` `_0015` and `904b8f0` `_0005`.
-- Restore: `git rev-parse "HEAD^{tree}" "3f8080e^{tree}"` printed
-  `5ec4714beb10d312d075b6d753686ccb34d89c99` twice.
-- Channels: `grep -c "| Option | Cost |" README.md` → 8. `grep -c "If you answer:"` → 8.
-  `git ls-files | grep -i jspdf` → nothing, and there's no `jspdf*` file at the root.
-  `git status --short --untracked-files=all` → clean. `main` / `origin/main` / `mac/main` →
-  `ef3220e`. The newest non-auto ref is `design-system` / `origin/design-system` at 2026-08-13.
-- Verify (`node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`):
-  `54 passed, 0 failed`. check-tokens: tokens 22/22, fonts 4/4, and all four lint checks pass on
-  15 CSS sources. vitest: `12 passed (12)` files, `31 passed (31)` tests.
-- Harness:
-  - `buttons` (`2488f2d:index.html` → live): 85 pairs across 17 elements, PASS (markup coverage OK).
-  - `segmented` (`021b966:index.html` → live): 45 pairs across 9 elements, PASS.
-  - `toast` (`de07ea8` → `10e8f39`): 5 pairs across 1 element, PASS.
-  - `ds-disabled-hover` (`3f8080e:design-system/src/styles.css` → live): 15 pairs across 3 elements, PASS, plus 1 undecidable rule.
-  - `toast-hit` (`3d3d5cc:index.html` → live): `FAIL — 5 declaration(s) differ` over 10 pairs. All five
-    `✗` rows are `#toastUndo` (`(base)`, `:hover`, `:disabled`, `:disabled:hover`, `:focus`) and
-    none is `#toast`. That FAIL is expected: it records the deliberate fix from 2026-08-24, not a
-    regression.
+- `git for-each-ref --sort=-committerdate`: row 1 is `1283d1b`, `_0009`, the same locally and on
+  `origin/`. My own ref still pointed at `3503537` when I read the list.
+- Channels: `grep -c "| Option | Cost |" README.md` printed 8 and `grep -c "If you answer:"`
+  printed 8. There is no `jspdf*` file. `git status` is clean with no untracked files. `main` is
+  `ef3220e` (2026-06-27). The newest non-`auto/*` ref is `design-system` at `3503537`
+  (2026-08-13).
+- Verify: `node tools/test.mjs` printed 54 passed, 0 failed. `check-tokens.mjs` printed 22/22
+  tokens, 4/4 fonts, and its four checks over 15 CSS sources all passed. vitest printed 31 passed
+  (12 files). The chain exited 0.
+- Harness: `buttons` (`2488f2d`→live): 85 pairs / 17 elements, PASS. `segmented` (`021b966`→live):
+  45/9, PASS. `toast` (`de07ea8`→`10e8f39`): 5/1, PASS. `ds-disabled-hover`
+  (`1283d1b:design-system/src/styles.css`→live): 15/3, PASS + 1 undecidable. `toast-hit`
+  (`3d3d5cc`→live): `FAIL — 5 declaration(s) differ` across 10 pairs. All five ✗ rows are
+  `#toastUndo` and none is `#toast`, which is the expected result.
 
 ## What I did NOT do
-- I didn't answer, apply or work around any of the eight open decisions (jsPDF, chip padding,
-  spacing scale, browser verification, segmented padding, input sizes, disabled-hover, design-parity.md).
-- I didn't change `index.html`, any CSS, the tests or the tooling. Apart from the restore commit,
-  this round touches only `AUTOPILOT.md` and `SUMMARY.md`.
-- I didn't retry the browser MCPs, because they are permission-blocked (decision 4).
-- I didn't tick any acceptance-criterion box, because none was completed this round.
+- I did not answer or act on any of the 8 open decisions. Each one is the owner's call.
+- I did not start any other task. Fallback work ran out several weeks ago.
+- I did not retry browser verification. The browser MCPs are blocked by permissions
+  (decision 4).
 
 ## Risk
-- Low. No product code changed. The restore commit's diff against `3503537` looks large, but its
-  tree is byte-identical to `3f8080e`, which was already reviewed.
-- The project has been stalled on owner decisions since August, and more rounds won't change that.
-  Someone needs to answer the items in README `## Open decisions`.
+- None from this round's content: the only change apart from the restore is documentation in
+  `AUTOPILOT.md`.
+- **The project is still stalled on the owner.** No acceptance criterion can move until someone
+  answers a decision in `README.md → ## Open decisions`, or drops `jspdf.umd.min.js` into the repo.
+- The runner still cuts every branch from `3503537`. If the next round does not restore first, it
+  will see an old tree that looks finished.
