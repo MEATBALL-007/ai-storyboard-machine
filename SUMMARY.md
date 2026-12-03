@@ -1,51 +1,59 @@
-# SUMMARY — round 2026-12-03_0039
+# SUMMARY — round 2026-12-04_0009
 
 ## What I did
-- Restored the previous round's tip `634c4ca` (`2026-12-03_0029`) onto this branch's stale base
-  (`3503537`) as its own commit (`130b8a1`). `HEAD^{tree}` and `634c4ca^{tree}` both print
-  `53029217…`, so the trees match on every path.
+- Restored the previous round's tip `d5a97e7` (`2026-12-03_0039`) onto this branch's stale base
+  (`3503537`) as its own commit (`52e7da5`). `HEAD^{tree}` and `d5a97e7^{tree}` both print
+  `b31db6d99a17…`, so the trees match on every path.
 - Checked all five owner-answer channels. Nobody has answered (details under Verification).
 - Ran the full three-stage Verify command and all five `docs/btn-parity-proof.mjs` keys.
 - Added this round's block to `## Next task` in `AUTOPILOT.md` and pointed it at this round's
-  tip (commit `ea08539`).
+  tip (commit `e0037c3`).
 
 ## Why
 - The prompt's "Next task" was **empty**, so I followed the one in the restored `AUTOPILOT.md`.
   It says that if no decision in README's `## Open decisions` has been answered, the round is a
   no-op: restore, check the channels, run Verify and the harness, write the summary, stop.
-- I ran the A/B tip-ranking check because `_0029` said this round would be live: `2026-12-03`
-  held three tips. Sorting the shas with `node -e` and reversing gives
-  `["634c4ca","2ddc2a5","1283d1b"]`, so `634c4ca` comes first, and it is also the newest tip by
-  commit date. Result: **HEADS**. The tally is now tails 161/248 (161/244).
+  Hard rule 5 forbids inventing a substitute task, so I didn't.
+- I chose which tip to restore with `for-each-ref --sort=-committerdate`, not by sorting sha
+  text. `2026-12-03` held 4 tips. Sorting the shas also put the real tip `d5a97e7` in row 1, so
+  this round's A/B is **heads**. Running record for the sha-sort method: tails 161 of 249
+  (161/245).
 
 ## Verification
-- `git for-each-ref --sort=-committerdate`: row 1 is `634c4ca`, `_0029`, the same locally and on
-  `origin/`. Row 3 is `2ddc2a5` (`_0019`) and row 5 is `1283d1b` (`_0009`). My own ref still
-  pointed at `3503537` when I read the list.
-- Channels: `grep -c "| Option | Cost |" README.md` printed 8 and `grep -c "If you answer:"`
-  printed 8. There is no `jspdf*` file. `git status` is clean with no untracked files. `main` is
-  `ef3220e` (2026-06-27). The newest non-`auto/*` ref is `design-system` at `3503537`
-  (2026-08-13).
-- Verify: `node tools/test.mjs` printed 54 passed, 0 failed. `check-tokens.mjs` printed 22/22
-  tokens, 4/4 fonts, and its four checks over 15 CSS sources all passed. vitest printed 31 passed
-  (12 files). The chain exited 0.
-- Harness: `buttons` (`2488f2d`→live): 85 pairs / 17 elements, PASS. `segmented` (`021b966`→live):
-  45/9, PASS. `toast` (`de07ea8`→`10e8f39`): 5/1, PASS. `ds-disabled-hover`
-  (`634c4ca:design-system/src/styles.css`→live): 15/3, PASS + 1 undecidable
-  (`.pui-menu__item:last-child`). `toast-hit` (`3d3d5cc`→live): `FAIL — 5 declaration(s) differ`
-  across 10 pairs. All five ✗ rows are `#toastUndo` and none is `#toast`. That is the expected
-  result.
+- `git for-each-ref --sort=-committerdate …`: row 1 = `d5a97e7` `_0039`, with local and
+  `origin/` agreeing. This branch's own ref still pointed at `3503537` when I read the list.
+- `git rev-parse HEAD^{tree} d5a97e7^{tree}` printed the same sha twice: `b31db6d99a1704f6ad5fba53dbbbb02016032b3a`.
+- Owner channels:
+  - `grep -c "| Option | Cost |" README.md` printed 8, and `grep -c "If you answer:"` printed 8.
+  - No `jspdf` file is tracked.
+  - `git status --short --untracked-files=all` printed nothing.
+  - `main` is still `ef3220e`.
+  - No non-`auto/*` ref is newer than 2026-08-13 (`design-system` / `origin/design-system` = `3503537`).
+- Verify (`node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`)
+  passed: `54 passed, 0 failed`; tokens 22/22, fonts 4/4, and all four scans clean across 15 CSS
+  sources; vitest `12 passed (12)` files, `31 passed (31)` tests.
+- Harness:
+  - `buttons 2488f2d:index.html index.html`: PASS, 85 pairs across 17 elements.
+  - `segmented 021b966:index.html index.html`: PASS, 45/9.
+  - `toast de07ea8:index.html 10e8f39:index.html`: PASS, 5/1.
+  - `ds-disabled-hover d5a97e7:design-system/src/styles.css design-system/src/styles.css`: PASS,
+    15/3, plus 1 undecidable rule.
+  - `toast-hit 3d3d5cc:index.html index.html`: `FAIL — 5 declaration(s) differ` across 10 pairs.
+    This is the expected result: all five ✗ rows are `#toastUndo` (`(base)`, `:hover`,
+    `:disabled`, `:disabled:hover`, `:focus`), and none is `#toast`.
 
 ## What I did NOT do
-- I did not answer or act on any of the 8 open decisions. Each one is the owner's call.
-- I did not start any other task. Fallback work ran out several weeks ago.
-- I did not retry browser verification. The browser MCPs are blocked by permissions
-  (decision 4).
+- I didn't answer any of the eight open decisions in README. They move pixels, add files or
+  concern git history, so the owner has to make them.
+- I didn't try the browser MCPs (decision 4). They are blocked by permissions, not just by the
+  headless setup.
+- I didn't change any CSS, JS, tests or the Verify command.
 
 ## Risk
-- This round's changes carry no risk. Apart from the restore, the only edits are documentation in
-  `AUTOPILOT.md` and this file.
-- **The project is still waiting on the owner.** No acceptance criterion can move until someone
-  answers a decision in `README.md → ## Open decisions` or adds `jspdf.umd.min.js` to the repo.
-- The runner still cuts every branch from `3503537`. A round that skips the restore will see an
-  old tree that looks finished.
+- Low for this round's own changes: they are a pure restore plus documentation. The tree matches
+  the previous tip exactly.
+- The project is still stalled. Every round since late August has been a no-op because nobody has
+  answered the eight decisions in `README.md → ## Open decisions`. More rounds will not unblock
+  it; a person has to answer.
+- The runner still cuts every branch from `3503537` instead of from the previous round's tip.
+  If a future round skips the restore, it will look finished on a stale tree and lose work.
