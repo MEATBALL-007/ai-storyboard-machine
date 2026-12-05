@@ -1,8 +1,8 @@
-# SUMMARY — round 2026-12-05_0040
+# SUMMARY — round 2026-12-06_0005
 
 ## What I did
-- Restored the previous round's tip `ef52c4b` (`2026-12-05_0030`) onto this branch's stale base
-  (`3503537`) in its own commit. `HEAD^{tree}` and `ef52c4b^{tree}` both print `f18b7630…`, so
+- Restored the previous round's tip `c42714f` (`2026-12-05_0040`) onto this branch's stale base
+  (`3503537`) in its own commit. `HEAD^{tree}` and `c42714f^{tree}` both print `f85f1b60…`, so
   every path matches.
 - Checked all five owner-answer channels. None has an answer (details under Verification).
 - Ran the three-stage Verify command and all five `docs/btn-parity-proof.mjs` keys.
@@ -10,43 +10,45 @@
 
 ## Why
 - The prompt's "Next task" was **empty**, so I followed the one in the restored `AUTOPILOT.md`.
-  With no answered decision under README's `## Open decisions`, it makes this round a no-op:
-  restore, check the channels, run Verify and the harness, write the summary, then stop.
-- All remaining acceptance-criteria work depends on the eight owner decisions in `README.md`.
-  Each one would move pixels or add files, so the owner has to make it.
-- I picked the tip with `for-each-ref --sort=-committerdate`. `2026-12-05` held three tips
-  (`2007127`, `e998e05`, `ef52c4b`). The sha-sorted form would also have picked `ef52c4b`
-  (`node -e` sort → `["ef52c4b","e998e05","2007127"]`, HEADS), so the wrong-formula record moves
-  to 164/254 (164/250).
+  None of the decisions under README's `## Open decisions` has an answer, so that task makes this
+  round a no-op: restore, check the channels, run Verify and the harness, write the summary, stop.
+- Every remaining acceptance criterion waits on one of the eight owner decisions in `README.md`.
+  Each decision either moves pixels or adds a file, so the owner has to make it. I answered none.
+- Choosing the tip: `for-each-ref --sort=-committerdate` puts `c42714f` at row 1. The "trap" form
+  (sorting by sha with `| sort -r`) puts `ef52c4b` first and sinks the real tip to row 3 of 4.
+  Using it would have discarded round `_0040`. Recorded in `AUTOPILOT.md` as TAILS (165/255).
 
 ## Verification
-- `git for-each-ref --sort=-committerdate` before restore: row 1 was `ef52c4b` `_0030`, the same
-  locally and on `origin/`. This round's own ref still pointed at `3503537`.
-- Channels: `grep -c "| Option | Cost |" README.md` = 8, `grep -c "If you answer:"` = 8. `ls jspdf*`
-  found nothing. `git status --short --untracked-files=all` is empty.
-  `main` = `ef3220e`. The newest non-`auto/*` ref is `design-system` @ `3503537` (2026-08-13).
-- Verify (`node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`)
-  exited 0. Results: `54 passed, 0 failed`. Tokens 22/22 and fonts 4/4. The colour, weight,
-  radius and font-family checks were clean across 15 CSS sources. Vitest reported `12 passed`
-  test files and `31 passed` tests.
+- `git rev-parse HEAD^{tree} c42714f^{tree}` → `f85f1b6097d1…` twice (identical).
+- Channels: `grep -c "| Option | Cost |" README.md` → 8; `grep -c "If you answer:"` → 8;
+  no `jspdf` file tracked or on disk; `git status --short --untracked-files=all` → empty;
+  `main` = `ef3220e` (2026-06-27); the newest non-`auto/*` ref is `design-system` at 2026-08-13.
+- `node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`:
+  `54 passed, 0 failed`; check-tokens: tokens 22/22, fonts 4/4, and the four CSS checks pass on
+  15 sources; vitest `12 passed (12)` files, `31 passed (31)` tests. Exit 0.
 - Harness:
-  - `buttons` (`2488f2d:index.html` → live) compared 85 pairs across 17 elements: PASS
-  - `segmented` (`021b966:index.html` → live) compared 45 pairs across 9 elements: PASS
-  - `toast` (`de07ea8:index.html` → `10e8f39:index.html`) compared 5 pairs across 1 element: PASS
-  - `ds-disabled-hover` (`ef52c4b:design-system/src/styles.css` → live) compared 15 pairs across
-    3 elements: PASS, with 1 undecidable rule
-  - `toast-hit` (`3d3d5cc:index.html` → live) over 10 pairs printed `FAIL — 5 declaration(s) differ`.
-    That is the expected result: all five ✗ rows are `#toastUndo` (`(base)`, `:hover`, `:disabled`,
-    `:disabled:hover`, `:focus`) and none is `#toast`.
+  - `buttons 2488f2d:index.html index.html` → 85 pairs / 17 elements, PASS
+  - `segmented 021b966:index.html index.html` → 45 / 9, PASS
+  - `toast de07ea8:index.html 10e8f39:index.html` → 5 / 1, PASS
+  - `ds-disabled-hover c42714f:design-system/src/styles.css design-system/src/styles.css` → 15 / 3,
+    PASS + 1 undecidable rule (identical in both versions)
+  - `toast-hit 3d3d5cc:index.html index.html` → `FAIL — 5 declaration(s) differ` over 10 pairs.
+    All five ✗ rows are on `#toastUndo` (`(base)`, `:hover`, `:disabled`, `:disabled:hover`,
+    `:focus`) and none is on `#toast`. This is the expected result.
 
 ## What I did NOT do
-- I did not answer or act on any open decision (jsPDF, chip/segmented/input padding, the spacing
-  scale, browser verification, disabled-hover, `docs/design-parity.md`).
-- I took on no other work, because hard rule 1 and the queued task both forbid it.
+- Did not answer any of the 8 open decisions, and did not touch `index.html`, any `.css` file,
+  or `tools/`.
+- Did not start any substitute work. The fallback list is exhausted (parity table 11/11, token
+  tooling 22/22), and the Next task forbids inventing other work.
+- Did not verify in a real browser. Decision 4 is still open, and the browser MCPs are blocked
+  by permissions.
 
 ## Risk
-- Low. On top of an exact restore, this round changed only `AUTOPILOT.md` and `SUMMARY.md`.
-- The runner still cuts each branch from `3503537`, so every PR shows the full restored diff
-  instead of just this round's two docs. Use `git diff ef52c4b HEAD` to review only this round.
-- The project is stalled. No criterion can move until the owner answers a decision in
-  `README.md → ## Open decisions`.
+- No code changed. The only edits are the restore commit, `AUTOPILOT.md` (new status block), and
+  this file.
+- The project has been stalled for months and will stay that way until the owner answers
+  something in `README.md → ## Open decisions`. Further rounds can only repeat this no-op.
+  A person needs to act here; another round won't help.
+- The runner still cuts every branch from `3503537`. If a future round skips the restore, it will
+  read a stale tree that looks finished.
