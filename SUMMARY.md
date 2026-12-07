@@ -1,46 +1,58 @@
-# SUMMARY — round `2026-12-07_0035`
+# SUMMARY — round `2026-12-08_0005`
 
 ## What I did
-- This branch was again cut from the stale `3503537`, so I restored the previous round's tip `b7efc63`
-  (`2026-12-07_0025`) as its own commit. `HEAD^{tree}` = `b7efc63^{tree}` = `066503b8…`, so every path matches.
-- I checked all five owner-answer channels and none had an answer. I ran the queued no-op round and took on no other task.
-- I ran the three-stage Verify and all five parity-harness keys. Results are below.
-- I added this round's record to `AUTOPILOT.md → ## Next task` and pointed the next round at the `_0035` tip.
+- The branch was cut from the stale base `3503537` again. I restored the newest tip, `1bc79a3`
+  (`2026-12-07_0035`), with `git checkout 1bc79a3 -- .` and committed that restore on its own.
+  `HEAD^{tree}` and `1bc79a3^{tree}` are the same object (`629995b14a78…`), so every path matches.
+- I checked all five owner-decision channels. None has an answer (details under Verification).
+- I did the no-op round that the restored `## Next task` calls for: Verify, the five harness keys,
+  and a block for this round in `AUTOPILOT.md`. No CSS, HTML, JS or test file changed.
 
 ## Why
-- The prompt's "Next task" was **empty**. The restored `AUTOPILOT.md` queues a no-op: restore, check the
-  channels, verify, write SUMMARY, end. Under hard rule 5 I did not make up a substitute task.
-- All remaining work is blocked on the eight items in `README.md → ## Open decisions`. Each one moves pixels or
-  adds a file, so the owner has to decide. I answered none of them.
-- The previous round predicted a live tiebreak on 12-07 against comparand `ef9f4a0`, and I measured it.
-  With `--sort=-committerdate`, 12-07 held 3 tips. The known-wrong hex ranking (`| sort -r`) puts `ef9f4a0`
-  first (`node -e` sorted `["ef9f4a0","b7efc63","6220f62"]`), but the real tip `b7efc63` sits in row 2/3. The result is
-  **TAILS**: the wrong method would have dropped `_0015` and `_0025`. The record is now tails 168/260 (168/256).
+- The `## Next task` in the prompt was empty. The real task is in the restored `AUTOPILOT.md` and
+  says: "if no owner answer, no-op round — restore, check 5 channels, Verify + 5 harness keys,
+  SUMMARY, stop; do not invent other work". Hard rule 5 also points there.
+- All remaining acceptance criteria are blocked on the 8 owner decisions in `README.md → ## Open decisions`.
+  Each one moves pixels or adds a vendored file, so it is not the agent's call.
 
 ## Verification
-- `git rev-parse HEAD^{tree} b7efc63^{tree}` printed `066503b8902424ff39d8017e7455cbc1e9335b91` for both.
-- Channels: `grep -c "| Option | Cost |" README.md` printed 8 and `grep -c "If you answer:"` printed 8.
-  `git ls-files | grep -i jspdf` returned nothing and `git status --short --untracked-files=all` was clean.
-  `main` is still `ef3220e`. The newest non-`auto/*` ref is `design-system` / `origin/design-system` at 2026-08-13.
-- Verify (`node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`, run bare) was all green:
-  `54 passed, 0 failed`. check-tokens reported 22/22 tokens and 4/4 fonts, and its four scan checks passed
-  over 15 CSS sources. vitest reported `12 passed (12)` files and `31 passed (31)` tests.
-- Harness (`docs/btn-parity-proof.mjs`):
-  - `buttons` `2488f2d`→live: 85 pairs / 17 elements, PASS.
-  - `segmented` `021b966`→live: 45 / 9, PASS.
-  - `toast` `de07ea8`→`10e8f39`: 5 / 1, PASS.
-  - `ds-disabled-hover` `b7efc63:design-system/src/styles.css`→live: 15 / 3, PASS, plus 1 undecidable rule.
-  - `toast-hit` `3d3d5cc`→live: `FAIL — 5 declaration(s) differ` over 10 pairs, which is the expected result.
-    All five `✗` rows are `#toastUndo` (`(base)`, `:hover`, `:disabled`, `:disabled:hover`, `:focus`), and none is `#toast`.
+- Tip ranking, `for-each-ref --sort=-committerdate`: row 1 is `1bc79a3` `_0035`. Local and `origin/` agree.
+  The sha-sort trap form, `node -e` sort over the four 12-07 tips, gives
+  `["ef9f4a0","b7efc63","6220f62","1bc79a3"]`. Its row 1 would be `ef9f4a0`, and the real tip
+  comes last (4/4), so this round is TAILS. Running tally: 169/261.
+- Owner channels:
+  - `grep -c "| Option | Cost |" README.md` = 8, and `grep -c "If you answer:"` = 8.
+  - There is no `jspdf*` file.
+  - `git status` is clean.
+  - `main` = `ef3220e`.
+  - The newest non-`auto/*` ref is dated 2026-08-13.
+- Verify: `node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`
+  - `54 passed, 0 failed`
+  - check-tokens: tokens 22/22, fonts 4/4, and the colour, weight, radius and font-family checks all pass over 15 CSS sources
+  - vitest: `Tests 31 passed (31)`
+- Harness, `docs/btn-parity-proof.mjs`:
+
+  | key | before → after | result |
+  |---|---|---|
+  | `buttons` | `2488f2d` → live | 85 pairs / 17 elements, PASS |
+  | `segmented` | `021b966` → live | 45 / 9, PASS |
+  | `toast` | `de07ea8` → `10e8f39` | 5 / 1, PASS |
+  | `ds-disabled-hover` | `1bc79a3:design-system/src/styles.css` → live | 15 / 3, PASS + 1 undecidable |
+  | `toast-hit` | `3d3d5cc` → live | `FAIL — 5 declaration(s) differ` over 10 pairs |
+
+  `toast-hit` is expected to fail. All 5 `✗` rows are `#toastUndo` (`pointer-events` `(unset)` → `auto`).
+  None of them is `#toast`.
 
 ## What I did NOT do
-- I answered none of the eight open decisions and did not apply decisions 2, 5, 6 or 7 on my own.
-- I did not retry the browser MCPs (decision 4) and did not restore `docs/design-parity.md` (decision 8).
-- I ticked no acceptance criterion, because none changed state.
+- I answered none of the 8 open decisions and applied none of decisions 2/5/6/7.
+- I did not try the browser MCPs; decision 4 says they are permission-blocked.
+- I did not restore `docs/design-parity.md` (that is decision 8).
 
 ## Risk
-- Low. This round's diff is the restore commit (tree-identical to `b7efc63`) plus text added to `AUTOPILOT.md` and this file.
-- The stall continues. No owner decision has been answered since 2026-08-24. Rounds will stay no-ops until someone
-  answers one in `README.md → ## Open decisions` or drops `jspdf.umd.min.js` in the repo root.
-- The next round is a live tiebreak on 12-07, with 4 tips and comparand `ef9f4a0`. If this round's closing sha sorts
-  below `ef9f4a0`, the wrong ranking method would drop `_0015`, `_0025` and `_0035`. All three are documentation only.
+- This round changes only docs: the restore commit, the round block in `AUTOPILOT.md`, and this file.
+  The restore is the one large diff against `3503537`. The tree-sha identity above proves it.
+- If this round's branch is not pushed, the next round will treat 12-07 as the newest date. A
+  sha-sort ranking would then restore `ef9f4a0` and throw away `_0015`, `_0025` and `_0035`.
+  Always rank by `--sort=-committerdate`.
+- The project is stalled on the owner, not on the agent. More rounds will not move any criterion
+  until a decision in `README.md` is answered or `jspdf.umd.min.js` is dropped into the repo.
