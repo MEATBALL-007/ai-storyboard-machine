@@ -1,9 +1,9 @@
-# SUMMARY — round `2026-12-08_0035` (no-op round)
+# SUMMARY — round `2026-12-09_0005` (no-op round)
 
 ## What I did
-- Restored the previous round's tip `01eecbf` (`2026-12-08_0025`) onto this branch. The runner had cut it
-  from the stale base `3503537` again. The restore is its own commit. `HEAD^{tree}` = `01eecbf^{tree}` =
-  `d32f6c2d3e44368b79c6087e4771fe4f8f03e445`, so every path matches.
+- Restored the previous round's tip `abb6eae` (`2026-12-08_0035`) onto this branch. The runner had cut it
+  from the stale base `3503537` again. The restore is its own commit. `HEAD^{tree}` = `abb6eae^{tree}` =
+  `ea855638ed605854480b967ca2c119f0c5493940`, so every path matches.
 - Checked all five owner-answer channels. None has an answer, so this is a no-op round, as the restored
   `## Next task` says.
 - Ran Verify and the five parity-harness keys. Every result was the expected one.
@@ -12,39 +12,42 @@
 ## Why
 - The prompt's `## Next task` was empty. The real task is in the restored `AUTOPILOT.md` (line 340): if no
   owner decision has been answered, restore, check, verify, write the summary and stop. Don't invent other work.
-- This round was a **live** A/B measurement. Before the restore, `2026-12-08` held three tips. Sorting the
-  three shas with `node -e` gives `["4dde22b","1799cf1","01eecbf"]`, but the real tip is `01eecbf` (`_0025`)
-  at row 3/3 → **TAILS**. Restoring by the wrong method would have dropped `_0015` and `_0025`. Record:
-  **tails 171/263 (171/259)**.
+- This was the first round of `2026-12-09`, so it measured the A/B against the four tips of `2026-12-08`.
+  `for-each-ref --sort=-committerdate` put the real tip `abb6eae` in row 1. The wrong formula (sort by sha,
+  descending) also puts `abb6eae` in row 1 (`node -e` order: `abb6eae, 4dde22b, 1799cf1, 01eecbf`).
+  Result: **heads**, by luck. The wrong-formula record is now **tails 171/264 (171/260)**.
+- This round will be the only tip on `2026-12-09`, so the next round is **masked**: no A/B, no count.
 
 ## Verification
-- `git for-each-ref --sort=-committerdate`: row 1 is `01eecbf` `_0025`, row 3 is `1799cf1` `_0015` and
-  row 5 is `4dde22b` `_0005`. Local and `origin/` match. My own ref still pointed at `3503537` when I read it.
-- Channels: `grep -c "| Option | Cost |" README.md` = 8 and `grep -c "If you answer:"` = 8. There is no
-  `jspdf` file and `git status` is clean. `main`, `origin/main` and `mac/main` are all `ef3220e`. The newest
-  non-`auto/*` ref is from 2026-08-13 (`design-system` `3503537`).
-- Verify (`node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`) passed,
-  run without a pipe: 54 passed, 0 failed. Tokens 22/22 and fonts 4/4. The colour, weight, radius and
-  font-family checks all passed over 15 CSS sources. vitest: 12 files and 31 tests passed.
-- Harness results:
-  - `buttons` (`2488f2d`→live): 85 pairs across 17 elements, PASS
-  - `segmented` (`021b966`→live): 45 pairs across 9 elements, PASS
-  - `toast` (`de07ea8`→`10e8f39`): 5 pairs across 1 element, PASS
-  - `ds-disabled-hover` (`01eecbf:design-system/src/styles.css`→live): 15 pairs across 3 elements, PASS,
-    plus 1 undecidable rule (`.pui-menu__item:last-child`)
-  - `toast-hit` (`3d3d5cc`→live): `FAIL — 5 declaration(s) differ` over 10 pairs, exit 1. This is the
-    expected result. All five `✗` rows are `#toastUndo` (`(base)`, `:hover`, `:disabled`,
-    `:disabled:hover`, `:focus`) and none is `#toast`.
+- `git rev-parse HEAD^{tree} abb6eae^{tree}` printed the same sha twice (`ea855638…`).
+- Five channels:
+  - `grep -c "| Option | Cost |" README.md` printed 8, and `grep -c "If you answer:"` printed 8.
+  - No `jspdf` in `git ls-files`.
+  - `git status --short --untracked-files=all` was empty.
+  - `main` = `ef3220e`.
+  - The newest non-`auto/*` ref is `design-system` at 2026-08-13.
+- Verify (`node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`) exited 0:
+  - `54 passed, 0 failed`
+  - check-tokens: tokens 22/22, fonts 4/4, and four more checks clean across 15 CSS sources
+  - vitest: `Test Files 12 passed (12)`, `Tests 31 passed (31)`
+- Harness (`docs/btn-parity-proof.mjs`):
+  - `buttons 2488f2d:index.html index.html`: 85 pairs across 17 elements, PASS
+  - `segmented 021b966:index.html index.html`: 45 pairs across 9 elements, PASS
+  - `toast de07ea8:index.html 10e8f39:index.html`: 5 pairs across 1 element, PASS
+  - `ds-disabled-hover abb6eae:design-system/src/styles.css design-system/src/styles.css`: 15 pairs across
+    3 elements, PASS, plus `1 undecidable rule(s)` (`.pui-menu__item:last-child`)
+  - `toast-hit 3d3d5cc:index.html index.html`: `FAIL — 5 declaration(s) differ` over 10 pairs. All five `✗`
+    rows are `#toastUndo` (`(base)`, `:hover`, `:disabled`, `:disabled:hover`, `:focus`). That is the
+    expected result: it shows the deliberate `pointer-events:auto` fix.
 
 ## What I did NOT do
-- I answered none of the 8 open decisions in `README.md`. Each one moves pixels or adds a file, so each is
-  the owner's call.
-- I changed no CSS, HTML, JS or tests. I didn't retry the browser MCPs: decision 4 is still unanswered and
-  permissions block them.
+- I didn't answer any of the eight open decisions in `README.md`. All eight are the owner's call.
+- I didn't start any other work. The Next task forbids it, and every remaining acceptance criterion is
+  blocked on decisions 1, 2, 4, 5 and 6.
+- I didn't verify in a browser. Decision 4 is still open, and the browser MCPs are permission-blocked.
 
 ## Risk
-- Low. The diff is the restore commit (tree-identical to `01eecbf`) plus documentation changes in
-  `AUTOPILOT.md` and `SUMMARY.md`.
-- The work has been stalled on the owner for months. Every open acceptance criterion is waiting on
-  decisions 1–7 in `README.md → ## Open decisions`. More rounds won't change that. Only an owner answer
-  (or a vendored `jspdf.umd.min.js`) will.
+- Low. This round changed only `AUTOPILOT.md` (one new block under `## Next task`) and this file, plus the
+  restore commit, whose tree is byte-identical to `abb6eae`.
+- The underlying stall continues. The runner still cuts every branch from `3503537`, and nothing has been
+  merged to `main`. Rounds will keep being no-ops until the owner answers a decision in `README.md`.
