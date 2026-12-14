@@ -1,19 +1,21 @@
-# SUMMARY — round `2026-12-15_0028`
+# SUMMARY — round `2026-12-15_0038`
 
 ## What I did
 - **Restored the previous round's tip.** This branch was cut from the stale base `3503537` again.
-  I restored `47765b9` (`2026-12-15_0018`). It is the newest ref by `for-each-ref --sort=-committerdate`,
-  and its local and `origin/` copies match. I used `git checkout 47765b9 -- .` and committed the restore on its own.
-  Tree identity: `HEAD^{tree}` = `47765b9^{tree}` = `ea8c567c…`.
+  I restored `3f28e8d` (`2026-12-15_0028`). It is the newest ref by `for-each-ref --sort=-committerdate`,
+  and its local and `origin/` copies match. I used `git checkout 3f28e8d -- .` and committed the restore on its own.
+  Tree identity: `HEAD^{tree}` = `3f28e8d^{tree}` = `ab1adc2e…`.
 - **Checked all five owner-decision channels. None has an answer.** README still has 8 `| Option | Cost |` tables
   and 8 `If you answer:` lines. There is no `jspdf` file, `git status` is clean, `main` is still `ef3220e`,
-  and the newest non-`auto/*` ref is from 2026-08-13.
+  and the newest non-`auto/*` ref is from 2026-08-13. The tip's author is `PHANTOM AUTOPILOT`, so it was written
+  by the runner and not by the owner.
 - **Ran the queued no-op task from `AUTOPILOT.md`'s `## Next task`:** the full Verify command and all five harness keys.
-- **Measured `_0018`'s forecast live: TAILS.** `2026-12-15` held two tips before this round (`47765b9` `_0018`,
-  `b83567a` `_0008`). Ranking by sha with `node -e` puts `b83567a` first. The wrong form (sort by sha) would
-  have restored `_0008` and thrown away `_0018`. Record: tails 184/280 (184/276).
+- **Measured `_0028`'s forecast live: TAILS.** `2026-12-15` held three tips before this round (`3f28e8d` `_0028`,
+  `47765b9` `_0018`, `b83567a` `_0008`). Ranking by sha with `node -e` gives `["b83567a","47765b9","3f28e8d"]`,
+  so the real tip comes last (3/3). The wrong form (sort by sha) would have restored `_0008` and thrown away
+  `_0018` and `_0028`. Record: tails 185/281 (185/277).
 - Added this round's record to the top of `## Next task` in `AUTOPILOT.md`. It points the next round at
-  `_0028`'s tip, and its forecast reads "tails iff `_0028`'s closing sha < `b83567a`".
+  `_0038`'s tip, and its forecast reads "tails iff `_0038`'s closing sha < `b83567a`".
 
 ## Why
 - `## Next task` says to act on an owner's answer first if one exists, and to run a no-op round otherwise. No answer
@@ -28,7 +30,7 @@
   - `buttons 2488f2d:index.html index.html`: 85 pairs / 17 elements, PASS, markup coverage OK
   - `segmented 021b966:index.html index.html`: 45 pairs / 9 elements, PASS
   - `toast de07ea8:index.html 10e8f39:index.html`: 5 pairs / 1 element, PASS
-  - `ds-disabled-hover 47765b9:design-system/src/styles.css design-system/src/styles.css`: 15 pairs / 3 elements,
+  - `ds-disabled-hover 3f28e8d:design-system/src/styles.css design-system/src/styles.css`: 15 pairs / 3 elements,
     PASS, plus `1 undecidable rule(s)` (expected)
   - `toast-hit 3d3d5cc:index.html index.html`: `FAIL — 5 declaration(s) differ` across 10 pairs. All five ✗ rows are
     `#toastUndo` (`(base)`, `:hover`, `:disabled`, `:disabled:hover`, `:focus`); `#toast` has none. This
