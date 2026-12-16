@@ -1,58 +1,60 @@
-# SUMMARY — round `2026-12-17_0018`
+# SUMMARY — round `2026-12-17_0028`
 
 ## What I did
-- Restored the previous round's tip `2da9c05` (`2026-12-17_0008`) as its own commit. The runner cut
+- Restored the previous round's tip `07869eb` (`2026-12-17_0018`) as its own commit. The runner cut
   this branch from `3503537` again. Tree identity confirmed:
-  `HEAD^{tree}` = `2da9c05^{tree}` = `5b196ed623f0567067d28e59eb3bcc039758ce44`.
+  `HEAD^{tree}` = `07869eb^{tree}` = `6d0b4f7fc3fd184c9f7f78c54340d63bc94ce3b6`.
 - Checked all five owner-answer channels. None has an answer (details under Verification).
 - Ran the three-stage Verify and all five `docs/btn-parity-proof.mjs` keys. All match the baseline.
-- Added this round's record to `## Next task` in `AUTOPILOT.md` and pointed the restore line at
-  `2026-12-17_0018`.
+- Recorded this round's A/B measurement in `## Next task` of `AUTOPILOT.md` and pointed the restore
+  line at `2026-12-17_0028`.
 
 ## Why
 - The prompt's `## Next task` was **empty**. Under hard rule 5 I followed the Next task in the restored
   `AUTOPILOT.md` and did not invent one. That task says that if no owner decision in
-  `README.md → ## Open decisions` is answered, the round is a no-op: restore the tip, check the five
-  channels, run Verify and the harness, write SUMMARY, then stop.
-- I picked the tip with `git for-each-ref --sort=-committerdate`. Row 1 was `2da9c05`
-  (`2026-12-17_0008`, local and `origin/` agree). It was the only tip dated 2026-12-17, which is the
-  MASK case the previous round predicted. With one candidate, sorting by date and sorting by sha give
-  the same answer, so I ran no A/B and left the statistics unchanged.
+  `README.md → ## Open decisions` has been answered, the round is a no-op: restore the tip, check the
+  five channels, run Verify plus the harness, write this summary, and stop.
+- Every remaining acceptance criterion is blocked on one of the eight owner decisions in `README.md`.
+  Each one moves pixels or adds a file, so the owner has to make it, not an agent.
+- I picked the tip with `for-each-ref --sort=-committerdate`, not by sorting shas. On 2026-12-17 the
+  sha-sorted ("trap") form puts `2da9c05` first. Restoring that would have thrown away round `_0018`.
+  I compared the hex strings with `node -e`: `["2da9c05","07869eb"]`, and `'07869eb' < '2da9c05'` is
+  `true`. That is TAILS, as `_0018` predicted. The record is now **190/286 (190/282)**.
 
 ## Verification
-- Restore: `git rev-parse "HEAD^{tree}" "2da9c05^{tree}"` → both `5b196ed623f0567067d28e59eb3bcc039758ce44`.
+- `git for-each-ref --sort=-committerdate` (before restore): row 1 was `07869eb` `_0018` and row 3 was
+  `2da9c05` `_0008`. The local and `origin/` copies match, and my own ref still pointed at `3503537`.
+- `git rev-parse "HEAD^{tree}" "07869eb^{tree}"` printed the same sha twice (`6d0b4f7f…`).
 - Owner channels:
-  1. `grep -c "| Option | Cost |" README.md` → `8`, and `grep -c "If you answer:" README.md` → `8`. Both counters agree, so nothing has been answered.
-  2. `git ls-files | grep -i jspdf` and `ls jspdf*` → no output (jsPDF has not been vendored).
-  3. `git rev-parse --short main` → `ef3220e`, unchanged.
-  4. `git status --short --untracked-files=all` before the restore showed only the restore's own staged files. Nothing else was untracked.
-  5. The newest non-`auto/*` ref is `design-system`/`origin/design-system` at `3503537` (2026-08-13).
-- Verify (`node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`):
+  1. `grep -c "| Option | Cost |" README.md` returned 8, and `grep -c "If you answer:" README.md`
+     returned 8. They agree, so nothing has been answered.
+  2. `git ls-files | grep -i jspdf` found nothing.
+  3. `main` is still `ef3220e`.
+  4. `git status --untracked-files=all --short` is clean.
+  5. The newest non-`auto/*` ref is `design-system` at 2026-08-13.
+- Verify (`node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`)
+  printed `VERIFY-OK`:
   - `54 passed, 0 failed`
-  - `tokens in sync: 22/22` and `fonts in sync: 4/4`. The colour, font-weight, radius and font-family
-    checks each pass over 15 CSS sources.
+  - tokens 22/22, fonts 4/4, and four checks over 15 CSS sources all clean
   - `Test Files 12 passed (12)`, `Tests 31 passed (31)`
-- Harness (`docs/btn-parity-proof.mjs`):
-  - `buttons 2488f2d:index.html index.html` → 85 pairs across 17 elements, PASS (markup coverage OK)
-  - `segmented 021b966:index.html index.html` → 45 / 9, PASS
-  - `toast de07ea8:index.html 10e8f39:index.html` → 5 / 1, PASS
-  - `ds-disabled-hover 2da9c05:design-system/src/styles.css design-system/src/styles.css` → 15 / 3, PASS, plus 1 undecidable rule
-  - `toast-hit 3d3d5cc:index.html index.html` → `FAIL — 5 declaration(s) differ` over 10 pairs.
-    This is the expected result. All five `✗` rows are `#toastUndo` (`(base)`, `:hover`, `:disabled`,
-    `:disabled:hover`, `:focus`). None of the rows is `#toast`.
+- Harness keys:
+  - `buttons` (`2488f2d:index.html` → live): 85 pairs / 17 elements, PASS.
+  - `segmented` (`021b966:index.html` → live): 45 / 9, PASS.
+  - `toast` (`de07ea8:index.html` → `10e8f39:index.html`): 5 / 1, PASS.
+  - `ds-disabled-hover` (`07869eb:design-system/src/styles.css` → live): 15 / 3, PASS, plus 1
+    undecidable rule that is identical in both versions.
+  - `toast-hit` (`3d3d5cc:index.html` → live): `FAIL — 5 declaration(s) differ` over 10 pairs. This is
+    the expected result for that key. All five `✗` rows are `#toastUndo` (`(base)`, `:hover`,
+    `:disabled`, `:disabled:hover`, `:focus`), and none is `#toast`.
 
 ## What I did NOT do
-- I did not answer any of the eight open decisions: jsPDF, chip padding, spacing scale, browser
-  verification, segmented padding, input sizes, disabled-hover, and `docs/design-parity.md`. Each one
-  moves pixels or adds a file, so the owner has to make the call.
-- I did not retry Playwright or Chrome-DevTools MCP. Permissions block both, not just the headless setup.
-- I did not tick any acceptance-criterion box, because none changed state this round.
+- I did not answer or apply any of the eight open decisions (jsPDF, chip padding, spacing scale,
+  browser verification, segmented padding, inputs, disabled-hover, `docs/design-parity.md`).
+- I did not start any other work. Fallback work has been exhausted for months.
 
 ## Risk
-- No code risk. This round changed no CSS, JS or test file. The diff is the restore commit plus
-  `AUTOPILOT.md` and `SUMMARY.md`.
-- The stall continues. Every remaining acceptance criterion is waiting on an owner decision in
-  `README.md → ## Open decisions`. More autopilot rounds cannot clear it. A person has to answer one.
-- Next round: 2026-12-17 will hold two tips (`_0008` = `2da9c05` and this round's). If the next round
-  still runs on 12-17, or is the first of 12-18, the sha-sort shortcut gets a live test. It would pick
-  the wrong tip if this round's closing sha sorts below `2da9c05`. Pick the tip with `--sort=-committerdate`.
+- None in the code: this round changed only `AUTOPILOT.md` and `SUMMARY.md`.
+- The stall continues. The runner still cuts every branch from `3503537`, and nothing has been merged
+  into `main`. Only a person can clear it, by answering a decision in `README.md` or fixing the
+  runner's base commit.
+- Still not verified in a real browser. The browser MCP tools are permission-blocked (decision 4).
