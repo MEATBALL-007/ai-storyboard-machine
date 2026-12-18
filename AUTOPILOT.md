@@ -347,8 +347,19 @@ combinator ตั้ง flag แล้ว `computed()` ทิ้ง ส่วน
 + `head -16` + ตรวจซ้ำด้วย refname **ห้ามใช้หมายเลขแถว** และ **ห้ามใช้ `| sort -r` แทน `--sort=`**),
 ตรวจ 5 ช่องทาง, รัน Verify 3 ขั้น + harness ครบ 5 key, เขียน SUMMARY แล้วจบรอบ
 ห้ามประดิษฐ์งานอื่นเด็ดขาด**
-⚠️ **tip ที่รอบหน้าต้อง restore คือ tip ของ `2026-12-19_0013` (ดูจาก `for-each-ref` เอง ห้ามลอก sha
+⚠️ **tip ที่รอบหน้าต้อง restore คือ tip ของ `2026-12-19_0023` (ดูจาก `for-each-ref` เอง ห้ามลอก sha
 จากบล็อกนี้ — มันคือ sha ที่ยังไม่มีอยู่ตอนเขียนบรรทัดนี้)**
+🟦 **รอบ `2026-12-19_0023`: MASKED ตามที่ `_0013` ทำนาย — *ไม่นับเข้าสถิติ* (สถิติคงเดิม ก้อย 194/291 (194/287))**
+ `for-each-ref --sort=-committerdate` ก่อน restore: แถว 1–2 = `01bedd5` `_0013` (local + `origin/` ตรงกัน;
+ ref ของตัวเองยังชี้ `3503537`) → `2026-12-19` มี tip เดียว → สูตรผิดกับสูตรถูกได้แถว 1 ตรงกันโดยบังเอิญ
+ restore `01bedd5` แล้ว, tree identity `6312179e…` ตรงกันทุก path (`HEAD^{tree}` = `01bedd5^{tree}`)
+ 5 ช่องทางไม่มีคำตอบ (README 8/8 ทั้งสองตัวนับ, ไม่มี jspdf, status สะอาด, `main` = `ef3220e`, ref อื่นใหม่สุด 2026-08-13)
+ Verify 3 ขั้นเขียว (54/54, check-tokens 22/22 + 4/4 fonts + 4 checks ที่ 15 CSS sources, 31/31), harness 5 key: `buttons` (`2488f2d`→live) 85/17 /
+ `segmented` (`021b966`→live) 45/9 / `toast` (`de07ea8`→`10e8f39`) 5/1 PASS, `ds-disabled-hover`
+ (`01bedd5:design-system/src/styles.css` → live) 15/3 PASS + 1 undecidable, `toast-hit` (`3d3d5cc`→live) FAIL-5 ที่ 10 pairs — `✗` ทั้ง 5 แถวเป็น `#toastUndo` ล้วน
+ ⚠️ prompt ของรอบนี้ส่ง Next task มา**ว่างเปล่า** → ทำตาม Next task ใน repo
+ 🔴 **รอบหน้าต้องวัดจริง** (ถ้ายังอยู่ 12-19): `2026-12-19` จะมี 2 tip, comparand = `01bedd5`
+ → ก้อยก็ต่อเมื่อ sha ปิดรอบของ `_0023` < `01bedd5` — เฉลยจาก `for-each-ref` เอง (เทียบ hex ด้วย `node -e` ห้ามดูด้วยตา)
 🟥 **รอบ `2026-12-19_0013` (รอบแรกของวัน): คำทำนายของ `_0038` = "ก้อย" (`3b7f038` < `f177e2f`) — *วัดจริง นับเข้าสถิติ* → ก้อย**
  `for-each-ref --sort=-committerdate` ก่อน restore: แถว 1–2 = `3b7f038` `_0038`, แถว 3–4 = `b256d54` `_0028`,
  แถว 5–6 = `42a7b6f` `_0018`, แถว 7–8 = `f177e2f` `_0008` (local + `origin/` ตรงกัน; ref ของตัวเองยังชี้ `3503537`) → `2026-12-18` มี 4 tip
