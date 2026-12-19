@@ -347,8 +347,19 @@ combinator ตั้ง flag แล้ว `computed()` ทิ้ง ส่วน
 + `head -16` + ตรวจซ้ำด้วย refname **ห้ามใช้หมายเลขแถว** และ **ห้ามใช้ `| sort -r` แทน `--sort=`**),
 ตรวจ 5 ช่องทาง, รัน Verify 3 ขั้น + harness ครบ 5 key, เขียน SUMMARY แล้วจบรอบ
 ห้ามประดิษฐ์งานอื่นเด็ดขาด**
-⚠️ **tip ที่รอบหน้าต้อง restore คือ tip ของ `2026-12-20_0008` (ดูจาก `for-each-ref` เอง ห้ามลอก sha
+⚠️ **tip ที่รอบหน้าต้อง restore คือ tip ของ `2026-12-20_0018` (ดูจาก `for-each-ref` เอง ห้ามลอก sha
 จากบล็อกนี้ — มันคือ sha ที่ยังไม่มีอยู่ตอนเขียนบรรทัดนี้)**
+🟦 **รอบ `2026-12-20_0018`: MASKED ตามที่ `_0008` ทำนายไว้ — ไม่ A/B ไม่นับสถิติ (คงที่ ก้อย 196/294)**
+ `for-each-ref --sort=-committerdate` ก่อน restore: แถว 1–2 = `5443341` `_0008` (local + `origin/`), แถว 3–4 = `7d257fa` `_0043`
+ → `2026-12-20` มี tip เดียว; ref ของตัวเองยังชี้ `3503537`
+ restore `5443341` แล้ว, tree identity `8238f285…` ตรงกันทุก path (`HEAD^{tree}` = `5443341^{tree}`)
+ 5 ช่องทางไม่มีคำตอบ (README 8/8 ทั้งสองตัวนับ, ไม่มี jspdf, status สะอาด, `main` = `ef3220e`, ref อื่นใหม่สุด 2026-08-13)
+ Verify 3 ขั้นเขียว (54/54, check-tokens 22/22 + 4/4 fonts + 4 checks ที่ 15 CSS sources, 31/31), harness 5 key:
+ `buttons` (`2488f2d`→live) / `segmented` (`021b966`→live) / `toast` (`de07ea8`→`10e8f39`) PASS,
+ `ds-disabled-hover` (`5443341:design-system/src/styles.css` → live) PASS + 1 undecidable,
+ `toast-hit` (`3d3d5cc`→live) FAIL-5 ที่ 10 pairs — `✗` ทั้ง 5 แถวเป็น `#toastUndo` ล้วน
+ ⚠️ prompt ของรอบนี้ส่ง Next task มา**ว่างเปล่า** → ทำตาม Next task ใน repo
+ 🔮 รอบหน้า: 12-20 จะมี 2 tip — ผลของสูตรผิดตัดสินด้วย sha ปิดรอบนี้เทียบ `5443341` (ดู SUMMARY.md)
 🟥 **รอบ `2026-12-20_0008`: คำทำนายของ `_0043` = "ก้อย" (`7d257fa` < `b44c57f`) — *วัดจริง นับเข้าสถิติ* → ก้อย**
  `for-each-ref --sort=-committerdate` ก่อน restore: แถว 1–2 = `7d257fa` `_0043`, แถว 3–4 = `8d2276a` `_0033`,
  แถว 5–6 = `b44c57f` `_0023`, แถว 7–8 = `01bedd5` `_0013` (local + `origin/` ตรงกัน; ref ของตัวเองยังชี้ `3503537`) → `2026-12-19` มี 4 tip

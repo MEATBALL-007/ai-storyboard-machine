@@ -1,57 +1,65 @@
-# SUMMARY — round `2026-12-20_0008`
+# SUMMARY — round `2026-12-20_0018`
 
 ## What I did
-- Restored the previous round's tip `7d257fa` (`2026-12-19_0043`) in a commit of its own, because the runner
-  cut this branch from `3503537` again. The tree identity matches: `HEAD^{tree}` = `7d257fa^{tree}` =
-  `5de32b2f45900796ec485bc05b0ba480bb0beaa8`.
-- Checked all five owner-answer channels. None of them has an answer, so this is a no-op round, which is what
-  the restored `## Next task` says to do.
-- Ran Verify (three stages) and all five `docs/btn-parity-proof.mjs` keys. Every result matches the previous
-  round's.
-- Added this round's record to `## Next task` in `AUTOPILOT.md` and moved the "tip to restore" pointer
-  to `2026-12-20_0008`.
+- Restored the previous round's tip `5443341` (`2026-12-20_0008`) as its own commit. The runner cut
+  this branch from `3503537` again. Tree identity holds: `HEAD^{tree}` = `5443341^{tree}` =
+  `8238f2853bcc8656a8b403d0e2703a747c3d5c5c`.
+- Checked all five owner-decision channels. None has an answer, so this is a no-op round, as the
+  restored `## Next task` says it should be.
+- Ran the three-stage Verify command and all five harness keys. Everything matches the established
+  baseline.
+- Added this round's record to `## Next task` in `AUTOPILOT.md` and pointed the next round at this
+  round's tip.
 
 ## Why
-- The prompt's `## Next task` was empty. Per the contract, I followed the `## Next task` in the restored
-  `AUTOPILOT.md`. It says: if no owner decision is answered, restore, check, verify, write SUMMARY, and stop.
-  I did not invent a substitute task.
-- I picked the restore target with `for-each-ref --sort=-committerdate`, not by sorting shas. Sorting the four
-  12-19 shas with `node -e` gave `['b44c57f','8d2276a','7d257fa','01bedd5']`, so the sha-sort ("trap") form
-  would have restored `b44c57f` and thrown away rounds `_0033` and `_0043`. The previous round predicted this.
-  Trap record is now **tails 196/294 (196/290)**.
+- The prompt's "Next task" was empty. Following hard rule 5, I followed the `## Next task` in the
+  restored `AUTOPILOT.md`: if no owner decision has been answered, restore, check the five channels,
+  verify, write SUMMARY and stop. I invented no substitute work.
+- This round is MASKED for the wrong-formula A/B tally. `2026-12-20` held only one tip (`5443341`),
+  so the tally stays at **tails 196/294 (196/290)**. The next round will see two tips on 12-20.
+  Whether the wrong formula trips depends on this round's closing sha compared with `5443341`. That
+  comparison can only be made after this commit exists, so the next round must read it from
+  `for-each-ref` itself.
 
 ## Verification
-- `git rev-parse "HEAD^{tree}" "7d257fa^{tree}"` printed the same sha twice: `5de32b2f…`.
-- Owner channels:
-  - `grep -c "| Option | Cost |" README.md` → 8
-  - `grep -c "If you answer:" README.md` → 8
-  - `git ls-files | grep -i jspdf` → nothing
-  - `git status --short --untracked-files=all` → clean
-  - `main` / `origin/main` / `mac/main` → `ef3220e`
-  - newest non-`auto/*` ref is `design-system` at 2026-08-13
-- Verify: `node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`
+- `git for-each-ref --sort=-committerdate`: rows 1–2 = `5443341` `_0008` (local + `origin/`), rows
+  3–4 = `7d257fa` `_0043`. My own ref was still on `3503537`.
+- Channels:
+  1. `README.md`: `grep -c "| Option | Cost |"` = 8 and `grep -c "If you answer:"` = 8 (they agree,
+     so nothing has been answered).
+  2. No `jspdf` file is tracked or at the repo root.
+  3. `main` / `origin/main` / `mac/main` = `ef3220e`.
+  4. `git status --short --untracked-files=all` is empty.
+  5. The newest non-`auto/*` ref is `design-system` at 2026-08-13.
+- `node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`:
   - `54 passed, 0 failed`
-  - tokens 22/22, fonts 4/4, and four lint checks over 15 CSS sources, all clean
-  - vitest: 12 files, `31 passed (31)`
+  - tokens 22/22, fonts 4/4, and all four lint checks clean over 15 CSS sources
+  - vitest: `12 passed (12)` files, `31 passed (31)` tests
 - Harness (`docs/btn-parity-proof.mjs`):
-  - `buttons 2488f2d:index.html index.html` → 85 pairs / 17 elements, PASS
-  - `segmented 021b966:index.html index.html` → 45 / 9, PASS
-  - `toast de07ea8:index.html 10e8f39:index.html` → 5 / 1, PASS
-  - `ds-disabled-hover 7d257fa:design-system/src/styles.css design-system/src/styles.css` → 15 / 3, PASS
-    plus 1 undecidable rule (as before)
-  - `toast-hit 3d3d5cc:index.html index.html` → `FAIL — 5 declaration(s) differ` over 10 pairs. All five `✗`
-    rows are `#toastUndo` (`pointer-events` `(unset)`→`auto`). `#toast` shows no diff. This FAIL is the
-    expected result: the key exists to show the deliberate 2026-08-24 fix. It is not a regression.
+
+  | Key | Before → after | Result |
+  |---|---|---|
+  | `buttons` | `2488f2d:index.html` → live | PASS |
+  | `segmented` | `021b966:index.html` → live | PASS |
+  | `toast` | `de07ea8:index.html` → `10e8f39:index.html` | PASS |
+  | `ds-disabled-hover` | `5443341:design-system/src/styles.css` → live | PASS + 1 undecidable rule (as always) |
+  | `toast-hit` | `3d3d5cc:index.html` → live | `FAIL — 5 declaration(s) differ` over 10 pairs |
+
+  For `toast-hit`, all five `✗` rows are `#toastUndo` (base, `:hover`, `:disabled`,
+  `:disabled:hover`, `:focus`), each showing `after : auto <- .toast-act`. This is the expected
+  signature of the deliberate 2026-08-24 fix, not a regression.
 
 ## What I did NOT do
-- I did not answer or act on any of the eight open decisions in `README.md`. Each one moves pixels or adds a
-  file, so each is the owner's call.
-- No code, CSS or test changes, and I did not edit the Verify command.
-- I did not retry the browser MCPs (decision 4: they are blocked by permissions).
+- I answered none of the eight open decisions in `README.md`. Each one moves pixels or adds a file,
+  so each is the owner's call.
+- I did not retry the browser MCPs (decision 4). They are blocked by permissions.
+- I did not restore `docs/design-parity.md` (decision 8).
+- I did not tick any acceptance criterion, because none changed state.
 
 ## Risk
-- Low. The only changes are the restore commit (proved byte-identical by tree sha) plus text in
-  `AUTOPILOT.md` and this file.
-- The project is still stalled on the owner. No acceptance criterion can move until someone answers a
-  decision in `README.md → ## Open decisions`, and these rounds just repeat the same check.
-- The runner still cuts each branch from `3503537`. If one round skips the restore, the work is lost again.
+- Low: this round contains no code change. The diff beyond the restore is `AUTOPILOT.md` (round
+  record) and this file.
+- The structural problem is unchanged and needs a person, not another round:
+  - every `auto/*` branch is still cut from `3503537`
+  - `main` has not moved since 2026-06-27
+  - eight owner decisions have gone unanswered for about four months
