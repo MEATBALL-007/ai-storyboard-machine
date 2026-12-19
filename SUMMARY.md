@@ -1,9 +1,9 @@
-# SUMMARY — round `2026-12-20_0018`
+# SUMMARY — round `2026-12-20_0028`
 
 ## What I did
-- Restored the previous round's tip `5443341` (`2026-12-20_0008`) as its own commit. The runner cut
-  this branch from `3503537` again. Tree identity holds: `HEAD^{tree}` = `5443341^{tree}` =
-  `8238f2853bcc8656a8b403d0e2703a747c3d5c5c`.
+- Restored the previous round's tip `875ff67` (`2026-12-20_0018`) as its own commit. The runner cut
+  this branch from `3503537` again. Tree identity holds: `HEAD^{tree}` = `875ff67^{tree}` =
+  `cfa9c1a4e2eaa2ea784e017a3ae2808be5085849`.
 - Checked all five owner-decision channels. None has an answer, so this is a no-op round, as the
   restored `## Next task` says it should be.
 - Ran the three-stage Verify command and all five harness keys. Everything matches the established
@@ -15,20 +15,18 @@
 - The prompt's "Next task" was empty. Following hard rule 5, I followed the `## Next task` in the
   restored `AUTOPILOT.md`: if no owner decision has been answered, restore, check the five channels,
   verify, write SUMMARY and stop. I invented no substitute work.
-- This round is MASKED for the wrong-formula A/B tally. `2026-12-20` held only one tip (`5443341`),
-  so the tally stays at **tails 196/294 (196/290)**. The next round will see two tips on 12-20.
-  Whether the wrong formula trips depends on this round's closing sha compared with `5443341`. That
-  comparison can only be made after this commit exists, so the next round must read it from
-  `for-each-ref` itself.
+- Wrong-formula A/B, measured live: `2026-12-20` held two tips (`875ff67` `_0018`, `5443341`
+  `_0008`). Ranking by sha descending gives row 1 = `875ff67`, which is the real tip → **HEADS**, as
+  `_0018` predicted (`875ff67` > `5443341`). Tally: **tails 196/295 (196/291)**.
 
 ## Verification
-- `git for-each-ref --sort=-committerdate`: rows 1–2 = `5443341` `_0008` (local + `origin/`), rows
-  3–4 = `7d257fa` `_0043`. My own ref was still on `3503537`.
+- `git for-each-ref --sort=-committerdate`: rows 1–2 = `875ff67` `_0018` (local + `origin/`), rows
+  3–4 = `5443341` `_0008`, rows 5–6 = `7d257fa` `_0043`. My own ref was still on `3503537`.
 - Channels:
   1. `README.md`: `grep -c "| Option | Cost |"` = 8 and `grep -c "If you answer:"` = 8 (they agree,
      so nothing has been answered).
   2. No `jspdf` file is tracked or at the repo root.
-  3. `main` / `origin/main` / `mac/main` = `ef3220e`.
+  3. `main` / `origin/main` / `mac/main` = `ef3220e` (2026-06-27).
   4. `git status --short --untracked-files=all` is empty.
   5. The newest non-`auto/*` ref is `design-system` at 2026-08-13.
 - `node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`:
@@ -42,7 +40,7 @@
   | `buttons` | `2488f2d:index.html` → live | PASS |
   | `segmented` | `021b966:index.html` → live | PASS |
   | `toast` | `de07ea8:index.html` → `10e8f39:index.html` | PASS |
-  | `ds-disabled-hover` | `5443341:design-system/src/styles.css` → live | PASS + 1 undecidable rule (as always) |
+  | `ds-disabled-hover` | `875ff67:design-system/src/styles.css` → live | PASS + 1 undecidable rule (as always) |
   | `toast-hit` | `3d3d5cc:index.html` → live | `FAIL — 5 declaration(s) differ` over 10 pairs |
 
   For `toast-hit`, all five `✗` rows are `#toastUndo` (base, `:hover`, `:disabled`,
