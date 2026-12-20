@@ -1,9 +1,9 @@
-# SUMMARY — round `2026-12-21_0018`
+# SUMMARY — round `2026-12-21_0028`
 
 ## What I did
-- Restored the previous round's tip `c76d995` (`2026-12-21_0008`) as its own commit. The runner cut
-  this branch from `3503537` again. Tree identity holds: `HEAD^{tree}` = `c76d995^{tree}` =
-  `e822c5a652fabd17d94b5e16231184723fc4f04a`.
+- Restored the previous round's tip `f4b08e9` (`2026-12-21_0018`) as its own commit. The runner cut
+  this branch from `3503537` again. Tree identity holds: `HEAD^{tree}` = `f4b08e9^{tree}` =
+  `862afa62eae56d01e1f95f4bc7e7839ea0cf96d5`.
 - Checked all five owner-decision channels. None has an answer, so this is a no-op round, as the
   restored `## Next task` says it should be.
 - Ran the three-stage Verify command and all five harness keys. Everything matches the established
@@ -13,51 +13,44 @@
 
 ## Why
 - The prompt's "Next task" was empty. Following hard rule 5, I followed the `## Next task` in the
-  restored `AUTOPILOT.md`: if no owner decision has been answered, restore, check the five channels,
-  verify, write SUMMARY and stop. I invented no substitute work.
-- This round is **MASKED**: before the restore, `2026-12-21` held only one tip (`c76d995`), so the
-  wrong-formula (sha-descending) ranking cannot differ from the real one. There was nothing to
-  measure, so the tally stays at **tails 198/297 (198/293)**.
+  restored `AUTOPILOT.md`: with no owner answer, the round is a no-op. Every remaining acceptance
+  criterion is blocked on one of the eight decisions in `README.md → ## Open decisions`, and each of
+  those moves pixels or adds a file. That makes them the owner's call, not the agent's.
+- I restored before reading any project file. On the stale `3503537` tree the work looks finished,
+  not broken, so reading it first gives wrong conclusions.
 
 ## Verification
-- `git for-each-ref --sort=-committerdate`: rows 1–2 = `c76d995` `_0008` (local + `origin/`), rows
-  3–4 = `1bb9d9e` `_0038` (12-20). My own ref was still on `3503537`.
-- Channels:
-  1. `README.md`: `grep -c "| Option | Cost |"` = 8 and `grep -c "If you answer:"` = 8. They agree,
-     so nothing has been answered.
-  2. No `jspdf` file is tracked (`git ls-files | grep -i jspdf` printed nothing).
-  3. `main` = `ef3220e` (2026-06-27).
-  4. `git status --short --untracked-files=all` is empty.
-  5. The newest non-`auto/*` ref is `design-system` / `origin/design-system`, both at 2026-08-13.
+- `git rev-parse "HEAD^{tree}" "f4b08e9^{tree}"` printed the same sha twice (`862afa62…`).
+- Owner channels:
+  - README `| Option | Cost |` = **8** and `If you answer:` = **8**. They agree, so no decision is answered.
+  - `git ls-files | grep -ic jspdf` = **0**.
+  - `git status --short --untracked-files=all` is empty.
+  - `main` = `ef3220e`.
+  - The newest non-`auto/*` ref is dated 2026-08-13.
 - `node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`:
   - `54 passed, 0 failed`
-  - tokens 22/22, fonts 4/4, and all four lint checks clean over 15 CSS sources
-  - vitest: `12 passed (12)` files, `31 passed (31)` tests
-- Harness (`docs/btn-parity-proof.mjs`):
-
-  | Key | Before → after | Result |
-  |---|---|---|
-  | `buttons` | `2488f2d:index.html` → live | PASS (85 pairs) |
-  | `segmented` | `021b966:index.html` → live | PASS (45 pairs) |
-  | `toast` | `de07ea8:index.html` → `10e8f39:index.html` | PASS (5 pairs) |
-  | `ds-disabled-hover` | `c76d995:design-system/src/styles.css` → live | PASS (15 pairs) + 1 undecidable rule (`.pui-menu__item:last-child`, as always) |
-  | `toast-hit` | `3d3d5cc:index.html` → live | `FAIL — 5 declaration(s) differ` over 10 pairs (exit 1) |
-
-  For `toast-hit`, all five `✗` rows are `#toastUndo` (base, `:hover`, `:disabled`,
-  `:disabled:hover`, `:focus`), each showing `after : auto <- .toast-act`. This is the expected
-  signature of the deliberate 2026-08-24 fix, not a regression.
+  - tokens 22/22, fonts 4/4, and four more checks across 15 CSS sources, all passing
+  - vitest `31 passed (31)` in 12 files
+- Harness `docs/btn-parity-proof.mjs`:
+  - `buttons 2488f2d:index.html index.html` → PASS
+  - `segmented 021b966:index.html index.html` → PASS
+  - `toast de07ea8:index.html 10e8f39:index.html` → PASS
+  - `ds-disabled-hover f4b08e9:design-system/src/styles.css design-system/src/styles.css` → PASS, plus
+    1 undecidable rule (as before)
+  - `toast-hit 3d3d5cc:index.html index.html` → `FAIL — 5 declaration(s) differ` over 10 pairs. All five
+    `✗` rows are `#toastUndo` with `after : auto <- .toast-act`, and `#toast` shows no diff. This is
+    the expected result: the key exists to show the deliberate 2026-08-24 Undo-button fix.
 
 ## What I did NOT do
-- I answered none of the eight open decisions in `README.md`. Each one moves pixels or adds a file,
-  so each is the owner's call.
+- I answered none of the eight open decisions and applied none of decisions 2/5/6/7 on my own.
+- I did not vendor jsPDF (decision 1). There is no copy on the machine and the network is blocked.
 - I did not retry the browser MCPs (decision 4). They are blocked by permissions.
 - I did not restore `docs/design-parity.md` (decision 8).
-- I did not tick any acceptance criterion, because none changed state.
 
 ## Risk
-- Low: this round contains no code change. Beyond the restore commit, the diff is the round record
-  in `AUTOPILOT.md` and this file.
-- The structural problem is unchanged and needs a person, not another round:
-  - every `auto/*` branch is still cut from `3503537`
-  - `main` has not moved
-  - eight owner decisions have gone unanswered for about four months
+- Low. The diff is a restore commit with an identical tree, plus text-only edits to `AUTOPILOT.md` and
+  `SUMMARY.md`. No code, CSS or tests changed.
+- The underlying problem is still there: every `auto/*` branch is cut from `3503537`, so each round
+  has to restore the previous round's work by hand. If a round ever skips the restore, the work since
+  `3503537` silently disappears from that branch. Nothing has been merged into `main`, and the
+  project needs an owner reply in `README.md → ## Open decisions` to move forward.
