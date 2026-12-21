@@ -347,8 +347,19 @@ combinator ตั้ง flag แล้ว `computed()` ทิ้ง ส่วน
 + `head -16` + ตรวจซ้ำด้วย refname **ห้ามใช้หมายเลขแถว** และ **ห้ามใช้ `| sort -r` แทน `--sort=`**),
 ตรวจ 5 ช่องทาง, รัน Verify 3 ขั้น + harness ครบ 5 key, เขียน SUMMARY แล้วจบรอบ
 ห้ามประดิษฐ์งานอื่นเด็ดขาด**
-⚠️ **tip ที่รอบหน้าต้อง restore คือ tip ของ `2026-12-22_0008` (ดูจาก `for-each-ref` เอง ห้ามลอก sha
+⚠️ **tip ที่รอบหน้าต้อง restore คือ tip ของ `2026-12-22_0018` (ดูจาก `for-each-ref` เอง ห้ามลอก sha
 จากบล็อกนี้ — มันคือ sha ที่ยังไม่มีอยู่ตอนเขียนบรรทัดนี้)**
+🟦 **รอบ `2026-12-22_0018`: MASKED ตามที่ `_0008` ทำนาย — ไม่ A/B ไม่นับสถิติ (คงที่ ก้อย 200/300 (200/296))**
+ `for-each-ref --sort=-committerdate` ก่อน restore: แถว 1–2 = `15cd5fa` `_0008` (local + `origin/`), แถว 3–4 = `44ceef7` `2026-12-21_0038`
+ → `2026-12-22` มี tip เดียว (`15cd5fa`); ref ของตัวเองยังชี้ `3503537`
+ restore `15cd5fa` แล้ว, tree identity `581bccfd…` ตรงกันทุก path (`HEAD^{tree}` = `15cd5fa^{tree}`)
+ 5 ช่องทางไม่มีคำตอบ (README 8/8 ทั้งสองตัวนับ, ไม่มี jspdf, status สะอาด, `main` = `ef3220e`, ref อื่นใหม่สุด 2026-08-13)
+ Verify 3 ขั้นเขียว (54/54, check-tokens 22/22 + 4/4 fonts + 4 checks ที่ 15 CSS sources, 31/31), harness 5 key:
+ `buttons` (`2488f2d`→live) / `segmented` (`021b966`→live) / `toast` (`de07ea8`→`10e8f39`) PASS,
+ `ds-disabled-hover` (`15cd5fa:design-system/src/styles.css` → live) PASS + 1 undecidable,
+ `toast-hit` (`3d3d5cc`→live) FAIL-5 ที่ 10 pairs — `✗` ทั้ง 5 แถวเป็น `#toastUndo` ล้วน (`after : auto <- .toast-act`)
+ ⚠️ prompt ของรอบนี้ส่ง Next task มา**ว่างเปล่า** → ทำตาม Next task ใน repo
+ 🔮 รอบหน้า: 12-22 จะมี 2 tip — comparand `15cd5fa`, ก้อยถ้า sha ปิดรอบนี้ < `15cd5fa` (ดูบรรทัด commit สุดท้ายของรอบนี้)
 🟥 **รอบ `2026-12-22_0008`: คำทำนายของ `_0038` = "ก้อย" (`44ceef7` < `f4b08e9`) — *วัดจริง นับเข้าสถิติ* → ก้อย**
  `for-each-ref --sort=-committerdate` ก่อน restore: แถว 1–2 = `44ceef7` `_0038` (local + `origin/`), แถว 3–4 = `9922270` `_0028`,
  แถว 5–6 = `f4b08e9` `_0018`, แถว 7–8 = `c76d995` `_0008` → `2026-12-21` มี 4 tip; ref ของตัวเองยังชี้ `3503537`

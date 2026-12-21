@@ -1,9 +1,9 @@
-# SUMMARY — round `2026-12-22_0008`
+# SUMMARY — round `2026-12-22_0018`
 
 ## What I did
-- Restored the previous round's tip `44ceef7` (`2026-12-21_0038`) as its own commit, because the
-  runner cut this branch from `3503537` again. The trees match: `HEAD^{tree}` = `44ceef7^{tree}` =
-  `aee9fcf5fa4e9c611e182a3de349b49aef68fdb6`.
+- Restored the previous round's tip `15cd5fa` (`2026-12-22_0008`) as its own commit, because the
+  runner cut this branch from `3503537` again. The trees match: `HEAD^{tree}` = `15cd5fa^{tree}` =
+  `581bccfd9c9ac205fce0120c80e589b566dc6658`.
 - Checked all five owner-decision channels. None has an answer, so this is a no-op round, as the
   restored `## Next task` says it should be.
 - Ran the three-stage Verify command and all five harness keys. Everything matches the established
@@ -13,47 +13,45 @@
 
 ## Why
 - The prompt's "Next task" was empty. Under hard rule 5 I followed the `## Next task` in the
-  restored `AUTOPILOT.md`, which says to do nothing until the owner answers. Every remaining
-  acceptance criterion is blocked on one of the eight decisions in `README.md → ## Open decisions`.
-  Each of those decisions moves pixels or adds a file, so the owner has to make them, not the agent.
-- I restored before reading any project file. The stale `3503537` tree doesn't look broken. It looks
-  finished, so reading it first leads to wrong conclusions.
-- I picked the tip by commit date (`for-each-ref --sort=-committerdate`), not by sha order. Sorting by
-  sha would have put `f4b08e9` (`_0018`) first. The real tip `44ceef7` came 4th of 4, so that order
-  would have thrown away the work of `_0028` and `_0038`.
+  restored `AUTOPILOT.md` instead of making up a task. That block says: with no owner answer, do a
+  no-op round and stop.
+- `2026-12-22` held exactly one tip (`15cd5fa`) before this round, so there was nothing to rank
+  and no chance of picking the wrong tip. This round therefore doesn't count toward the
+  tip-ranking record, which stays at 200/300.
 
 ## Verification
-- `git rev-parse "HEAD^{tree}" "44ceef7^{tree}"` printed the same sha twice (`aee9fcf5…`).
+- `git for-each-ref --sort=-committerdate`: rows 1–2 = `15cd5fa` `2026-12-22_0008` (local +
+  `origin/`), rows 3–4 = `44ceef7` `2026-12-21_0038`. This branch's own ref was still at `3503537`.
+- `git rev-parse "HEAD^{tree}" "15cd5fa^{tree}"` printed `581bccfd…` twice.
 - Owner channels:
-  - README `| Option | Cost |` = **8** and `If you answer:` = **8**. They agree, so no decision is answered.
-  - `git ls-files | grep -i jspdf` printed nothing.
-  - `git status --short --untracked-files=all` is empty.
-  - `main` = `ef3220e`.
-  - The newest non-`auto/*` ref (`design-system`) is dated 2026-08-13.
+  - `grep -c "| Option | Cost |" README.md` = 8 and `grep -c "If you answer:" README.md` = 8.
+  - No jsPDF file is tracked or on disk.
+  - `git status --short --untracked-files=all` printed nothing.
+  - `main` is still `ef3220e`.
+  - The newest non-`auto/*` ref is `design-system` at 2026-08-13.
 - `node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`:
   - `54 passed, 0 failed`
-  - tokens 22/22, fonts 4/4, and four more checks across 15 CSS sources, all passing
-  - vitest `31 passed (31)` in 12 files
-- Harness `docs/btn-parity-proof.mjs`:
-  - `buttons 2488f2d:index.html index.html` → PASS
-  - `segmented 021b966:index.html index.html` → PASS
-  - `toast de07ea8:index.html 10e8f39:index.html` → PASS
-  - `ds-disabled-hover 44ceef7:design-system/src/styles.css design-system/src/styles.css` → PASS, plus
-    the same 1 undecidable rule as before (`.pui-menu__item:last-child`)
-  - `toast-hit 3d3d5cc:index.html index.html` → `FAIL — 5 declaration(s) differ` over 10 pairs. All five
-    `✗` rows are `#toastUndo` with `after : auto <- .toast-act`, and `#toast` shows no diff. This is
-    the expected result: the key exists to show the deliberate 2026-08-24 Undo-button fix.
+  - tokens 22/22, fonts 4/4, and all four checks passed over 15 CSS sources
+  - vitest: 12 files, 31 tests passed
+- `docs/btn-parity-proof.mjs`:
+  - `buttons` (`2488f2d:index.html` → live): PASS
+  - `segmented` (`021b966:index.html` → live): PASS
+  - `toast` (`de07ea8:index.html` → `10e8f39:index.html`): PASS
+  - `ds-disabled-hover` (`15cd5fa:design-system/src/styles.css` → live): PASS, plus the 1 known
+    undecidable rule
+  - `toast-hit` (`3d3d5cc:index.html` → live): `FAIL — 5 declaration(s) differ` across 10 pairs.
+    All five `✗` rows are `#toastUndo`, each showing `after : auto <- .toast-act`, and no `#toast`
+    row differs. That is the deliberate 2026-08-24 fix, which is the expected result.
 
 ## What I did NOT do
-- I answered none of the eight open decisions and applied none of decisions 2/5/6/7 on my own.
-- I did not vendor jsPDF (decision 1). There is no copy on the machine and the network is blocked.
-- I did not retry the browser MCPs (decision 4). They are blocked by permissions.
-- I did not restore `docs/design-parity.md` (decision 8).
+- I didn't answer any of the eight open decisions in `README.md`. Each one either moves pixels or
+  adds a file, so they're for the owner to decide.
+- I didn't change `index.html`, `design-system/`, `tools/` or `docs/`.
+- I didn't try the browser MCPs. They are blocked by permissions, not just by the server being
+  headless.
 
 ## Risk
-- Low. The diff is a restore commit with an identical tree, plus text-only edits to `AUTOPILOT.md` and
-  `SUMMARY.md`. No code, CSS or tests changed.
-- The underlying problem is still there. Every `auto/*` branch is cut from `3503537`, so each round
-  has to restore the previous round's work by hand. If a round ever skips the restore, all work since
-  `3503537` silently disappears from that branch. Nothing has been merged into `main`. The project
-  can't move forward until the owner replies in `README.md → ## Open decisions`.
+- Low. The only content changes are this file and one new record block in `AUTOPILOT.md`.
+- The project has stalled. It can't move forward until a person answers a decision in
+  `README.md → ## Open decisions` or drops `jspdf.umd.min.js` into the repo root. More automated
+  rounds won't change that.
