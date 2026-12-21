@@ -1,57 +1,44 @@
-# SUMMARY — round `2026-12-22_0018`
+# SUMMARY — round `2026-12-22_0028`
 
 ## What I did
-- Restored the previous round's tip `15cd5fa` (`2026-12-22_0008`) as its own commit, because the
-  runner cut this branch from `3503537` again. The trees match: `HEAD^{tree}` = `15cd5fa^{tree}` =
-  `581bccfd9c9ac205fce0120c80e589b566dc6658`.
-- Checked all five owner-decision channels. None has an answer, so this is a no-op round, as the
-  restored `## Next task` says it should be.
-- Ran the three-stage Verify command and all five harness keys. Everything matches the established
-  baseline.
-- Added this round's record to `## Next task` in `AUTOPILOT.md` and pointed the next round at this
-  round's tip.
+- Restored the previous round's tip `f612725` (`2026-12-22_0018`) as its own commit, because the
+  runner cut this branch from `3503537` again. The trees match: `HEAD^{tree}` = `f612725^{tree}` =
+  `fbcf9a6fc0edfe6b52c80fc56508a8496947ca83`.
+- Checked all five channels where an owner answer could appear. None had one.
+- Ran the three-stage Verify command and all five parity-harness keys. Every result matches the
+  baseline recorded in `AUTOPILOT.md`.
+- Added this round's entry to `## Next task` in `AUTOPILOT.md`. The queued task stays the same:
+  a no-op until the owner answers one of the eight open decisions.
 
 ## Why
-- The prompt's "Next task" was empty. Under hard rule 5 I followed the `## Next task` in the
-  restored `AUTOPILOT.md` instead of making up a task. That block says: with no owner answer, do a
-  no-op round and stop.
-- `2026-12-22` held exactly one tip (`15cd5fa`) before this round, so there was nothing to rank
-  and no chance of picking the wrong tip. This round therefore doesn't count toward the
-  tip-ranking record, which stays at 200/300.
+- This prompt's Next task section was empty, so I followed the restored `AUTOPILOT.md`. It says
+  to do nothing new until `README.md → ## Open decisions` gets an answer. All eight decisions
+  move pixels or add files, so they are the owner's to make. I did not answer any of them.
+- I picked the restore target with `for-each-ref --sort=-committerdate`, not by sorting shas.
+  On 12-22 the sha sort happens to agree (`f612725` > `15cd5fa`), so the trap form would not
+  have lost work this time. That was luck. The miscount record moves to 200/301 tails.
 
 ## Verification
-- `git for-each-ref --sort=-committerdate`: rows 1–2 = `15cd5fa` `2026-12-22_0008` (local +
-  `origin/`), rows 3–4 = `44ceef7` `2026-12-21_0038`. This branch's own ref was still at `3503537`.
-- `git rev-parse "HEAD^{tree}" "15cd5fa^{tree}"` printed `581bccfd…` twice.
-- Owner channels:
-  - `grep -c "| Option | Cost |" README.md` = 8 and `grep -c "If you answer:" README.md` = 8.
-  - No jsPDF file is tracked or on disk.
-  - `git status --short --untracked-files=all` printed nothing.
-  - `main` is still `ef3220e`.
-  - The newest non-`auto/*` ref is `design-system` at 2026-08-13.
-- `node tools/test.mjs && node tools/check-tokens.mjs && npm --prefix design-system test`:
-  - `54 passed, 0 failed`
-  - tokens 22/22, fonts 4/4, and all four checks passed over 15 CSS sources
-  - vitest: 12 files, 31 tests passed
-- `docs/btn-parity-proof.mjs`:
-  - `buttons` (`2488f2d:index.html` → live): PASS
-  - `segmented` (`021b966:index.html` → live): PASS
-  - `toast` (`de07ea8:index.html` → `10e8f39:index.html`): PASS
-  - `ds-disabled-hover` (`15cd5fa:design-system/src/styles.css` → live): PASS, plus the 1 known
-    undecidable rule
-  - `toast-hit` (`3d3d5cc:index.html` → live): `FAIL — 5 declaration(s) differ` across 10 pairs.
-    All five `✗` rows are `#toastUndo`, each showing `after : auto <- .toast-act`, and no `#toast`
-    row differs. That is the deliberate 2026-08-24 fix, which is the expected result.
+- `node tools/test.mjs` → `54 passed, 0 failed`
+- `node tools/check-tokens.mjs` → tokens 22/22, fonts 4/4, and all four literal checks clean
+  across 15 CSS sources
+- `npm --prefix design-system test` → `12 passed (12)` test files, `31 passed (31)` tests
+- Harness: `buttons` (`2488f2d`→live), `segmented` (`021b966`→live) and `toast`
+  (`de07ea8`→`10e8f39`) all PASS. `ds-disabled-hover` (`f612725:design-system/src/styles.css`→live)
+  PASS with 1 undecidable rule listed. `toast-hit` (`3d3d5cc`→live) reports
+  `FAIL — 5 declaration(s) differ` over 10 pairs, which is the expected result. All five `✗`
+  rows are `#toastUndo` with `after : auto <- .toast-act`, and `#toast` has none.
+- Owner channels: `README.md` counters 8/8 (`| Option | Cost |` and `If you answer:`), no
+  `jspdf` file, `git status` clean, `main` = `ef3220e`, and no non-`auto/*` ref newer than 2026-08-13.
 
 ## What I did NOT do
-- I didn't answer any of the eight open decisions in `README.md`. Each one either moves pixels or
-  adds a file, so they're for the owner to decide.
-- I didn't change `index.html`, `design-system/`, `tools/` or `docs/`.
-- I didn't try the browser MCPs. They are blocked by permissions, not just by the server being
-  headless.
+- I didn't act on decisions 1–8. None has been answered, and acting on them unilaterally is
+  forbidden.
+- I didn't restore `docs/design-parity.md`. That is decision 8.
+- I didn't retry the browser MCPs. They are permission-blocked (decision 4).
 
 ## Risk
-- Low. The only content changes are this file and one new record block in `AUTOPILOT.md`.
-- The project has stalled. It can't move forward until a person answers a decision in
-  `README.md → ## Open decisions` or drops `jspdf.umd.min.js` into the repo root. More automated
-  rounds won't change that.
+- The only content change is a few appended lines in `AUTOPILOT.md`. No code, CSS or test
+  changed.
+- The project has stalled for months on owner input. Rounds like this one only re-confirm the
+  status quo, and someone has to answer `README.md → ## Open decisions` before work can resume.
