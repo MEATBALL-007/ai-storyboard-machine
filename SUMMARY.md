@@ -1,9 +1,9 @@
-# SUMMARY — round `2026-12-21_0038`
+# SUMMARY — round `2026-12-22_0008`
 
 ## What I did
-- Restored the previous round's tip `9922270` (`2026-12-21_0028`) as its own commit. The runner cut
-  this branch from `3503537` again. Tree identity holds: `HEAD^{tree}` = `9922270^{tree}` =
-  `b827d2ac4f444e900b8cb18a8687fbc0a81dce59`.
+- Restored the previous round's tip `44ceef7` (`2026-12-21_0038`) as its own commit, because the
+  runner cut this branch from `3503537` again. The trees match: `HEAD^{tree}` = `44ceef7^{tree}` =
+  `aee9fcf5fa4e9c611e182a3de349b49aef68fdb6`.
 - Checked all five owner-decision channels. None has an answer, so this is a no-op round, as the
   restored `## Next task` says it should be.
 - Ran the three-stage Verify command and all five harness keys. Everything matches the established
@@ -12,17 +12,18 @@
   round's tip.
 
 ## Why
-- The prompt's "Next task" was empty. Following hard rule 5, I followed the `## Next task` in the
-  restored `AUTOPILOT.md`: with no owner answer, the round is a no-op. Every remaining acceptance
-  criterion is blocked on one of the eight decisions in `README.md → ## Open decisions`, and each of
-  those moves pixels or adds a file. That makes them the owner's call, not the agent's.
-- I restored before reading any project file. On the stale `3503537` tree the work looks finished,
-  not broken, so reading it first gives wrong conclusions.
-- I picked the tip by commit date (`for-each-ref --sort=-committerdate`), not by sha order. Sorting
-  shas would have picked `f4b08e9` (`_0018`) and thrown away the last round's work.
+- The prompt's "Next task" was empty. Under hard rule 5 I followed the `## Next task` in the
+  restored `AUTOPILOT.md`, which says to do nothing until the owner answers. Every remaining
+  acceptance criterion is blocked on one of the eight decisions in `README.md → ## Open decisions`.
+  Each of those decisions moves pixels or adds a file, so the owner has to make them, not the agent.
+- I restored before reading any project file. The stale `3503537` tree doesn't look broken. It looks
+  finished, so reading it first leads to wrong conclusions.
+- I picked the tip by commit date (`for-each-ref --sort=-committerdate`), not by sha order. Sorting by
+  sha would have put `f4b08e9` (`_0018`) first. The real tip `44ceef7` came 4th of 4, so that order
+  would have thrown away the work of `_0028` and `_0038`.
 
 ## Verification
-- `git rev-parse "HEAD^{tree}" "9922270^{tree}"` printed the same sha twice (`b827d2ac…`).
+- `git rev-parse "HEAD^{tree}" "44ceef7^{tree}"` printed the same sha twice (`aee9fcf5…`).
 - Owner channels:
   - README `| Option | Cost |` = **8** and `If you answer:` = **8**. They agree, so no decision is answered.
   - `git ls-files | grep -i jspdf` printed nothing.
@@ -37,8 +38,8 @@
   - `buttons 2488f2d:index.html index.html` → PASS
   - `segmented 021b966:index.html index.html` → PASS
   - `toast de07ea8:index.html 10e8f39:index.html` → PASS
-  - `ds-disabled-hover 9922270:design-system/src/styles.css design-system/src/styles.css` → PASS, plus
-    1 undecidable rule (`:last-child`, as before)
+  - `ds-disabled-hover 44ceef7:design-system/src/styles.css design-system/src/styles.css` → PASS, plus
+    the same 1 undecidable rule as before (`.pui-menu__item:last-child`)
   - `toast-hit 3d3d5cc:index.html index.html` → `FAIL — 5 declaration(s) differ` over 10 pairs. All five
     `✗` rows are `#toastUndo` with `after : auto <- .toast-act`, and `#toast` shows no diff. This is
     the expected result: the key exists to show the deliberate 2026-08-24 Undo-button fix.
@@ -52,7 +53,7 @@
 ## Risk
 - Low. The diff is a restore commit with an identical tree, plus text-only edits to `AUTOPILOT.md` and
   `SUMMARY.md`. No code, CSS or tests changed.
-- The underlying problem is still there: every `auto/*` branch is cut from `3503537`, so each round
-  has to restore the previous round's work by hand. If a round ever skips the restore, the work since
-  `3503537` silently disappears from that branch. Nothing has been merged into `main`, and the
-  project needs an owner reply in `README.md → ## Open decisions` to move forward.
+- The underlying problem is still there. Every `auto/*` branch is cut from `3503537`, so each round
+  has to restore the previous round's work by hand. If a round ever skips the restore, all work since
+  `3503537` silently disappears from that branch. Nothing has been merged into `main`. The project
+  can't move forward until the owner replies in `README.md → ## Open decisions`.
