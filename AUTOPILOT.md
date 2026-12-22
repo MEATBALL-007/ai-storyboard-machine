@@ -347,10 +347,20 @@ combinator ตั้ง flag แล้ว `computed()` ทิ้ง ส่วน
 + `head -16` + ตรวจซ้ำด้วย refname **ห้ามใช้หมายเลขแถว** และ **ห้ามใช้ `| sort -r` แทน `--sort=`**),
 ตรวจ 5 ช่องทาง, รัน Verify 3 ขั้น + harness ครบ 5 key, เขียน SUMMARY แล้วจบรอบ
 ห้ามประดิษฐ์งานอื่นเด็ดขาด**
-⚠️ **tip ที่รอบหน้าต้อง restore คือ tip ของ `2026-12-23_0028` (ดูจาก `for-each-ref` เอง ห้ามลอก sha
+⚠️ **tip ที่รอบหน้าต้อง restore คือ tip ของ `2026-12-23_0039` (ดูจาก `for-each-ref` เอง ห้ามลอก sha
 จากบล็อกนี้ — มันคือ sha ที่ยังไม่มีอยู่ตอนเขียนบรรทัดนี้)**
 ⏱️ **Verify 3 ขั้นและ harness 5 key เป็นอิสระต่อกัน (อ่านอย่างเดียว) → ยิงเป็นคำสั่งแยก พร้อมกันใน tool call
 ชุดเดียว ไม่ต้องรอทีละตัว** — ต้องรันครบทุกตัวเหมือนเดิม และห้ามแก้บรรทัด Verify command
+🟥 **รอบ `2026-12-23_0039`: `a33e7fa` < `eb8e6c5` → ก้อย**
+ tip ของ 12-23 ก่อนรอบนี้มี 3 อัน: `a33e7fa` `_0028` (tip จริง), `da5ae41` `_0018`, `eb8e6c5` `_0008` (local + `origin/` ตรงกัน)
+ สูตรผิด (sha เรียงจากมากไปน้อย) แถว 1 = `eb8e6c5` ≠ tip จริง `a33e7fa` ❌ → สถิติสูตรผิด: **ก้อย 204 จาก 305 (204/301)**
+ restore `a33e7fa` แล้ว, tree identity `aca9085f…` ตรงกัน (`HEAD^{tree}` = `a33e7fa^{tree}`)
+ 5 ช่องทางไม่มีคำตอบ (README 8/8 ทั้งสองตัวนับ, ไม่มี jspdf, status สะอาด, `main` = `ef3220e`, ref อื่นใหม่สุด 2026-08-13)
+ Verify 3 ขั้นเขียว (54/54, check-tokens 22/22 + 4/4 fonts + 4 checks ที่ 15 CSS sources, 31/31), harness 5 key เท่า baseline:
+ `buttons` / `segmented` / `toast` PASS, `ds-disabled-hover` (`a33e7fa` → live) PASS + 1 undecidable,
+ `toast-hit` FAIL-5 ที่ 10 pairs ตามที่คาด — `✗` ทั้ง 5 แถวเป็น `#toastUndo` ล้วน
+ ⚠️ prompt ของรอบนี้ส่ง Next task มา**ว่างเปล่า** → ทำตาม Next task ใน repo
+ 🔮 รอบหน้า: 12-23 จะมี 4 tip — comparand `eb8e6c5`, ก้อยถ้า sha ปิดรอบนี้ < `eb8e6c5`
 🟥 **รอบ `2026-12-23_0028`: คำทำนายของ `_0018` = "ก้อย" (`da5ae41` < `eb8e6c5`) → ก้อย**
  `for-each-ref --sort=-committerdate` ก่อน restore: แถว 1–2 = `da5ae41` `_0018` (local + `origin/`), แถว 3–4 = `eb8e6c5` `_0008`
  สูตรผิด (sha เรียงจากมากไปน้อย) แถว 1 = `eb8e6c5` ≠ tip จริง `da5ae41` ❌ → สถิติสูตรผิด: **ก้อย 203 จาก 304 (203/300)**

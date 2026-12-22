@@ -1,13 +1,13 @@
-# SUMMARY — round `2026-12-23_0028`
+# SUMMARY — round `2026-12-23_0039`
 
 **No product change this round.** All remaining work is waiting on the owner's answers in
 `README.md → ## Open decisions`. None of the eight has been answered.
 
 ## What I did
-- Restored the previous round's tip `da5ae41` (`2026-12-23_0018`) as its own commit, because the
+- Restored the previous round's tip `a33e7fa` (`2026-12-23_0028`) as its own commit, because the
   runner cut this branch from `3503537` again.
 - Checked the five places an owner answer could appear. None had one.
-- Ran the Verify command and all five parity-harness keys. Every result matches the baseline
+- Ran the three Verify stages and all five parity-harness keys. Every result matches the baseline
   recorded in `AUTOPILOT.md`.
 - Added this round's entry to `## Next task` in `AUTOPILOT.md` and updated which tip to restore
   next. The queued task itself is unchanged.
@@ -17,19 +17,19 @@
   It says to start nothing new until an open decision is answered.
 
 ## Verification
-- Restore: `HEAD^{tree}` and `da5ae41^{tree}` were both `60609b26bea58ad797eebd2750af1b9429175475`.
-- `node tools/test.mjs` → `54 passed, 0 failed`
-- `node tools/check-tokens.mjs` → tokens 22/22, fonts 4/4, and the four literal checks clean
-  across 15 CSS sources
-- `npm --prefix design-system test` → 12 test files passed, 31 tests passed
+- Restore: `HEAD^{tree}` and `a33e7fa^{tree}` were both `aca9085fda597c56530637bbac5d3fdfd98a2c8c`.
+- The three Verify stages were run as separate parallel commands, not as the single `&&` chain:
+  - `node tools/test.mjs` → `54 passed, 0 failed`
+  - `node tools/check-tokens.mjs` → tokens 22/22, fonts 4/4, and the four literal checks clean
+    across 15 CSS sources
+  - `npm --prefix design-system test` → 12 test files passed, 31 tests passed
 - Harness `buttons`, `segmented` and `toast` → PASS.
 - Harness `ds-disabled-hover` → PASS, but it cannot evaluate `.pui-menu__item:last-child`, so the
   PASS says nothing about that rule.
 - Harness `toast-hit` → exits 1 with `FAIL — 5 declaration(s) differ`. This is the expected result:
   it shows the deliberate Undo-click fix. All five rows are `#toastUndo`; `#toast` has none.
-- Owner channels: 8 option tables and 8 `If you answer:` lines in `README.md`, no tracked or
-  untracked `jspdf` file, clean `git status`, `main` still at `ef3220e`, and no non-`auto/*` ref
-  newer than 2026-08-13.
+- Owner channels: 8 option tables and 8 `If you answer:` lines in `README.md`, no tracked `jspdf`
+  file, clean `git status`, `main` still at `ef3220e`, and no non-`auto/*` ref newer than 2026-08-13.
 - These checks ran before the edits to `AUTOPILOT.md` and `SUMMARY.md`, which none of them read.
 
 ## What I did NOT do
