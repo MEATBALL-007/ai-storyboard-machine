@@ -1,10 +1,10 @@
-# SUMMARY — round `2026-12-23_0018`
+# SUMMARY — round `2026-12-23_0028`
 
 **No product change this round.** All remaining work is waiting on the owner's answers in
 `README.md → ## Open decisions`. None of the eight has been answered.
 
 ## What I did
-- Restored the previous round's tip `eb8e6c5` (`2026-12-23_0008`) as its own commit, because the
+- Restored the previous round's tip `da5ae41` (`2026-12-23_0018`) as its own commit, because the
   runner cut this branch from `3503537` again.
 - Checked the five places an owner answer could appear. None had one.
 - Ran the Verify command and all five parity-harness keys. Every result matches the baseline
@@ -17,7 +17,7 @@
   It says to start nothing new until an open decision is answered.
 
 ## Verification
-- Restore: `HEAD^{tree}` and `eb8e6c5^{tree}` were both `4812db63b92547ffa15fa6690efe48013c861478`.
+- Restore: `HEAD^{tree}` and `da5ae41^{tree}` were both `60609b26bea58ad797eebd2750af1b9429175475`.
 - `node tools/test.mjs` → `54 passed, 0 failed`
 - `node tools/check-tokens.mjs` → tokens 22/22, fonts 4/4, and the four literal checks clean
   across 15 CSS sources
